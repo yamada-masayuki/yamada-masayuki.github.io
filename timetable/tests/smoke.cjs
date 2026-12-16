@@ -27,7 +27,7 @@ const modes=new Node();const doc={documentElement:new Node(),getElementById:id=>
 const context={document:doc,console,Option:function(t,v){let n=new Node('option');n.textContent=t;n.value=v;return n},window:{devicePixelRatio:1,addEventListener(){}},getComputedStyle:n=>({paddingLeft:'0',paddingRight:'0',getPropertyValue:k=>({'--scale':'2.45','--lane':'112','--rail':'40'})[k]}),matchMedia:q=>({matches:q.includes("min-width:601px")?nodes.viewport.clientWidth>=601:true}),requestAnimationFrame:fn=>{fn();return 1},clearTimeout,setTimeout};
 doc.body=new Node('body');
 context.fetch=async url=>{
-  assert.equal(url,'data/data.json');
+  assert(['data/data.json','data/organizations.json'].includes(url));
   return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,url),'utf8'))};
 };
 async function run(){
@@ -58,7 +58,13 @@ const csv=fs.readFileSync(path.join(root,'tests/fixtures/programs-legacy.csv'),'
 const before=nodes.viewport.scrollLeft;evalj("drag={id:1,offset:10}; dragTo(300)");assert(nodes.viewport.scrollLeft>before);console.log('drag scroll',nodes.viewport.scrollLeft,'hour count',hourCount);
 for(const px of [0,10,50,200,379,380]){context.px=px;const x=evalj('mapToTable(px)');context.xx=x;assert(Math.abs(evalj('tableToMap(xx)')-px)<1e-6);}
 assert(evalj('mapModel.segments.every(c=>c.pw>=11.5-1e-6)'));
-assert.equal(evalj('Object.keys(SHORT_ORG_NAMES).length'),30);
+assert.equal(evalj('new Set(organizations.values()).size'),30);
+assert(evalj('data.every(r=>organizationFor(r.organization))'));
+assert(evalj("org({organization:' Faculty  of Law '})===org({organization:'法学部'})"));
+assert(evalj("isFaculty('法学部／Faculty of Law')"));
+assert.equal(evalj("shortOrgFor('未登録組織','ja')"),'未登録');
+assert(!evalj("isFaculty('未登録組織')"));
+assert.throws(()=>evalj("buildOrganizations(Array(2).fill(organizationFor('法学部')))"),/Duplicate/);
 assert.equal(evalj('parseCSV(csvText).length'),299);
 const revised=fs.readFileSync(path.join(root,'data/programs-with-abbreviations.csv'),'utf8');context.revised=revised;
 assert.equal(evalj('parseCSV(revised).length'),299);assert.equal(evalj('Object.keys(parseCSV(revised)[0]).length'),13);
@@ -290,8 +296,8 @@ console.log('Localized funnel badge, visibility, clear, and whitespace behavior 
 
 // College of Design belongs to Faculties, immediately before other organizations.
 nodes.prefix.value='';nodes.query.value='';evalj("setLanguage('ja');switchMode('all');render()");
-assert(evalj("faculties.includes('UTokyo College of Design')"));
-assert.equal(evalj("faculties.at(-1)"),'UTokyo College of Design');
+assert(evalj("isFaculty('UTokyo College of Design')"));
+assert.equal(evalj('new Set([...organizations.values()].filter(o=>o.category==="faculty")).size'),11);
 assert(evalj("orgOrder('薬学部/Faculty of Pharmaceutical Sciences','UTokyo College of Design')<0"));
 assert(evalj("orgOrder('UTokyo College of Design','附属図書館/Library')<0"));
 evalj('openOrgDialog()');

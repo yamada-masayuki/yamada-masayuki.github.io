@@ -1,0 +1,362 @@
+[
+  {
+    "name": {
+      "ja": "法学部",
+      "en": "Faculty of Law"
+    },
+    "shortName": {
+      "ja": "法",
+      "en": "Law"
+    },
+    "category": "faculty",
+    "order": 10
+  },
+  {
+    "name": {
+      "ja": "医学部",
+      "en": "Faculty of Medicine"
+    },
+    "shortName": {
+      "ja": "医",
+      "en": "Med"
+    },
+    "category": "faculty",
+    "order": 20
+  },
+  {
+    "name": {
+      "ja": "工学部",
+      "en": "Faculty of Engineering"
+    },
+    "shortName": {
+      "ja": "工",
+      "en": "Eng"
+    },
+    "category": "faculty",
+    "order": 30
+  },
+  {
+    "name": {
+      "ja": "文学部",
+      "en": "Faculty of Letters"
+    },
+    "shortName": {
+      "ja": "文",
+      "en": "Lit"
+    },
+    "category": "faculty",
+    "order": 40
+  },
+  {
+    "name": {
+      "ja": "理学部",
+      "en": "Faculty of Science"
+    },
+    "shortName": {
+      "ja": "理",
+      "en": "Sci"
+    },
+    "category": "faculty",
+    "order": 50
+  },
+  {
+    "name": {
+      "ja": "農学部",
+      "en": "Faculty of Agriculture"
+    },
+    "shortName": {
+      "ja": "農",
+      "en": "Agr"
+    },
+    "category": "faculty",
+    "order": 60
+  },
+  {
+    "name": {
+      "ja": "経済学部",
+      "en": "Faculty of Economics"
+    },
+    "shortName": {
+      "ja": "経",
+      "en": "Eco"
+    },
+    "category": "faculty",
+    "order": 70
+  },
+  {
+    "name": {
+      "ja": "教養学部",
+      "en": "College of Arts and Sciences"
+    },
+    "shortName": {
+      "ja": "教養",
+      "en": "CAS"
+    },
+    "category": "faculty",
+    "order": 80
+  },
+  {
+    "name": {
+      "ja": "教育学部",
+      "en": "Faculty of Education"
+    },
+    "shortName": {
+      "ja": "教育",
+      "en": "Edu"
+    },
+    "category": "faculty",
+    "order": 90
+  },
+  {
+    "name": {
+      "ja": "薬学部",
+      "en": "Faculty of Pharmaceutical Sciences"
+    },
+    "shortName": {
+      "ja": "薬",
+      "en": "Pha"
+    },
+    "category": "faculty",
+    "order": 100
+  },
+  {
+    "name": {
+      "ja": "UTokyo College of Design",
+      "en": "UTokyo College of Design"
+    },
+    "shortName": {
+      "ja": "デザ",
+      "en": "CoD"
+    },
+    "category": "faculty",
+    "order": 110
+  },
+  {
+    "name": {
+      "ja": "カブリ数物連携宇宙研究機構",
+      "en": "Kavli Institute for the Physics and Mathematics of the Universe"
+    },
+    "shortName": {
+      "ja": "数物",
+      "en": "IPM"
+    },
+    "category": "other",
+    "order": 120
+  },
+  {
+    "name": {
+      "ja": "キャンパスツアー事務局",
+      "en": "Campus Tour Office"
+    },
+    "shortName": {
+      "ja": "ツア",
+      "en": "CTO"
+    },
+    "category": "other",
+    "order": 130
+  },
+  {
+    "name": {
+      "ja": "スタートアップ支援",
+      "en": "Startup Support"
+    },
+    "shortName": {
+      "ja": "起業",
+      "en": "SU"
+    },
+    "category": "other",
+    "order": 140
+  },
+  {
+    "name": {
+      "ja": "ニューロインテリジェンス国際研究機構",
+      "en": "International Research Center for Neurointelligence"
+    },
+    "shortName": {
+      "ja": "脳研",
+      "en": "IRC"
+    },
+    "category": "other",
+    "order": 150
+  },
+  {
+    "name": {
+      "ja": "バリアフリー推進オフィス",
+      "en": "Office for Disability Equity"
+    },
+    "shortName": {
+      "ja": "バリ",
+      "en": "ODE"
+    },
+    "category": "other",
+    "order": 160
+  },
+  {
+    "name": {
+      "ja": "宇宙線研究所",
+      "en": "Institute for Cosmic Ray Research"
+    },
+    "shortName": {
+      "ja": "宇宙",
+      "en": "ICR"
+    },
+    "category": "other",
+    "order": 170
+  },
+  {
+    "name": {
+      "ja": "学生支援課",
+      "en": "Student Support Group"
+    },
+    "shortName": {
+      "ja": "学支",
+      "en": "SSG"
+    },
+    "category": "other",
+    "order": 180
+  },
+  {
+    "name": {
+      "ja": "高大接続研究開発センター",
+      "en": "Center for Research and Development on Transition from Secondary to Higher Education"
+    },
+    "shortName": {
+      "ja": "高大",
+      "en": "TSE"
+    },
+    "category": "other",
+    "order": 190
+  },
+  {
+    "name": {
+      "ja": "史料編纂所",
+      "en": "Historiographical Institute"
+    },
+    "shortName": {
+      "ja": "史料",
+      "en": "HIS"
+    },
+    "category": "other",
+    "order": 200
+  },
+  {
+    "name": {
+      "ja": "社会連携推進課体験活動推進チーム",
+      "en": "Hands-on Activities Support Team"
+    },
+    "shortName": {
+      "ja": "体験",
+      "en": "HAT"
+    },
+    "category": "other",
+    "order": 210
+  },
+  {
+    "name": {
+      "ja": "新領域創成科学研究科",
+      "en": "Graduate School of Frontier Sciences"
+    },
+    "shortName": {
+      "ja": "新領",
+      "en": "FS"
+    },
+    "category": "other",
+    "order": 220
+  },
+  {
+    "name": {
+      "ja": "先端科学技術研究センター",
+      "en": "Research Center for Advanced Science and Technology"
+    },
+    "shortName": {
+      "ja": "先端",
+      "en": "RST"
+    },
+    "category": "other",
+    "order": 230
+  },
+  {
+    "name": {
+      "ja": "総合研究博物館",
+      "en": "University Museum"
+    },
+    "shortName": {
+      "ja": "博物",
+      "en": "UM"
+    },
+    "category": "other",
+    "order": 240
+  },
+  {
+    "name": {
+      "ja": "地震研究所",
+      "en": "Earthquake Research Institute"
+    },
+    "shortName": {
+      "ja": "地震",
+      "en": "ERI"
+    },
+    "category": "other",
+    "order": 250
+  },
+  {
+    "name": {
+      "ja": "定量生命科学研究所",
+      "en": "Institute for Quantitative Biosciences"
+    },
+    "shortName": {
+      "ja": "定量",
+      "en": "IQB"
+    },
+    "category": "other",
+    "order": 260
+  },
+  {
+    "name": {
+      "ja": "東大女子同窓・さつき会×東大本部",
+      "en": "Alumnae Association of UTokyo (Satsuki-kai) × UTokyo Headquarters"
+    },
+    "shortName": {
+      "ja": "女子",
+      "en": "SAT"
+    },
+    "category": "other",
+    "order": 270
+  },
+  {
+    "name": {
+      "ja": "附属図書館",
+      "en": "UTokyo Libraries"
+    },
+    "shortName": {
+      "ja": "図書",
+      "en": "Lib"
+    },
+    "category": "other",
+    "order": 280
+  },
+  {
+    "name": {
+      "ja": "本部",
+      "en": "Headquarters"
+    },
+    "shortName": {
+      "ja": "本部",
+      "en": "HQ"
+    },
+    "category": "other",
+    "order": 290
+  },
+  {
+    "name": {
+      "ja": "未来ビジョン研究センター",
+      "en": "Institute for Future Initiatives"
+    },
+    "shortName": {
+      "ja": "未来",
+      "en": "IFI"
+    },
+    "category": "other",
+    "order": 300
+  }
+]

@@ -25,8 +25,9 @@ python -m http.server 8000
 ├── script/app.js                             # タイムテーブルの処理
 ├── README.md                          # 本文：仕様・設計意図・運用・今後の課題
 ├── data/
+│   ├── organizations.json             # 組織マスター（組織ID不要）
 │   ├── data.json                      # 初期企画データと日英表記の例外
-│   └── programs-with-abbreviations.csv # 初期データと同一の13列CSV（299件）
+│   └── programs-with-abbreviations.csv # 略称付きの13列CSV例（299件）
 └── tests/
     ├── smoke.cjs                      # Node.jsで動く回帰テスト（模擬DOM）
     └── fixtures/
@@ -134,13 +135,13 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 
 先頭11列の列名は必須。2つの略称列は任意で、旧11列形式も読み込める。ID・タイトル・実施場所・組織・時刻は空欄不可。定員等のその他の値は空欄可。
 
-**略称はイベントごとではなく組織全体で共通。** 同一の組織名（元の文字列）で異なる非空欄の略称があるとエラー。略称の空欄は許容し、同組織の別行の非空欄値を使用する。全行空欄の場合は内蔵略称、または組織名先頭3文字にフォールバック。
+**略称はイベントごとではなく組織全体で共通。** 同一組織（マスター照合後）で異なる非空欄の略称があるとエラー。略称の空欄は許容し、同組織の別行の非空欄値を使用する。全行空欄の場合は組織マスターの略称、または組織名先頭3文字にフォールバック。
 
 ### 初期データと読み込みの関係
 
 - 初期データは `data/data.json` の `programs` 配列。
 - CSV読み込みはブラウザ内のデータを更新するだけで、HTML/CSVファイル自身やリポジトリを書き換えない。再読み込みすると初期データに戻る。
-- 恒久的に初期データを変更する場合は、CSVとdata/data.jsonを一致させる必要がある（将来、ビルド自動化または外部CSV読み込みに変更する候補）。
+- 恒久的に初期データを変更する場合は、CSVと data/data.json の企画情報（略称を除く）を一致させる必要がある（将来、ビルド自動化または外部CSV読み込みに変更する候補）。
 - 現行CSVは299件、組織30件。時間指定239件、終日49件、時刻未確定11件。開催区分001は82件、002は157件、003は11件、004は49件。開催日の情報はない。開催区分から日付を推測しないこと。
 
 ## 6. 実装の道案内
@@ -153,8 +154,8 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 | ui, t, splitLanguage, local | UI文言、日英の選択・判定 |
 | indexTitles, title | 英語の原題が重複する際に日本語で区別する処理 |
 | keys, optionalKeys, parseCSV | CSVの解析・必須列・基本検証 |
-| SHORT_ORG_NAMES, buildOrgShortIndex, shortOrgFor | 組織略称の管理 |
-| faculties, orgOrder, openOrgDialog | 組織の分類、表示順、組織一覧 |
+| organizationFor, buildOrgShortIndex, shortOrgFor | 組織略称の管理 |
+| isFaculty, orgOrder, openOrgDialog | 組織の分類、表示順、組織一覧 |
 | getRows, updateSearchState | 絞り込みの実行と状態同期 |
 | arrange, geometry, makeTimeAxis, renderTimeline | レーン配置、幅の計算、時間軸圧縮、テーブル描画 |
 | renderCards, card, hourColumnCount, appendUntimed | 時間帯別カードと終日・時刻未確定企画 |
@@ -166,17 +167,13 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 
 ### 組織分類と表示順の現行仕様
 
-`faculties` 配列に記述された組織が学部（以下の固定順）となる。それ以外は「研究所・その他の組織」。順序はその後に日本語ロケールで名称順。組織名の日英分離後の日本語側と比較する。
+組織IDは不要。初期データとCSVの `organization` を `data/organizations.json` と照合する。
 
-```js
-const faculties = [
-  '法学部', '医学部', '工学部', '文学部', '理学部',
-  '農学部', '経済学部', '教養学部', '教育学部',
-  '薬学部', 'UTokyo College of Design'
-];
-```
-
-College of Designの追加はv14で確定した。現在は分類・順序をCSVに持たせていない。略称はCSVで管理可能。
+- `name.ja` と `name.en` に正式名称を登録する。日英併記、日本語単独、英語単独を同じ組織にまとめる。NFKC正規化、前後の空白除去、連続空白の圧縮、英字の小文字化を行い、併記が一致しない場合は日本語側で照合する。重複する名称は登録できない。
+- `shortName.ja` と `shortName.en` は各1〜3文字。初期表示ではマスターを使い、手動CSVの略称は言語ごとに優先する。旧11列CSVも使用可能。
+- `category` は `faculty`（学部）または `other`（研究所・その他の組織）。学部を先に表示し、各分類内では数値の `order` の昇順、同順位なら名称順。
+- 未登録組織は「研究所・その他の組織」の末尾に名称順で表示する。略称の指定がなければ各言語の名称の先頭3文字を使う。
+- 正式名称を変更するときは、企画側の組織名も照合できるように更新する。
 
 ### 日英併記
 
@@ -225,7 +222,7 @@ node tests/smoke.cjs
 
 以下は確定した機能ではない。実装するときは、利用者の情報探索に必要かを検討し、既存の設計思想と互換性を維持すること。
 
-1. **組織の分類・表示順のCSV管理**：現行の固定配列を、組織ID、分類、表示順等の明示データで置き換える。既存の11/13列CSVとの互換性も考慮する。
+1. **組織名変更への対応**：将来、同名組織を区別する必要が生じたら組織IDの導入を検討する。
 2. **日英フィールドの明示化**：`title_ja` / `title_en`、`organization_ja` / `organization_en` 等。既存の自動検出は互換用に残す。
 3. **開催日・開催区分名の明示化**：ID先頭の管理番号だけに依存しない。日付や名称は元データを確認して追加する。
 4. **検索・表示切替時の閲覧位置**：絞り込み後に組織や時間の選択が変わることがあり、視覚的安定性をさらに改善できる。
