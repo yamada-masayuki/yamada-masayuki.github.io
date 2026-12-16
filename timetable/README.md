@@ -26,7 +26,13 @@ python -m http.server 8000
 ├── README.md                          # 本文：仕様・設計意図・運用・今後の課題
 ├── data/
 │   ├── organizations.json             # 組織マスター（組織ID不要）
-│   ├── data.json                      # 初期企画データと日英表記の例外
+│   ├── data.json                      # 初期企画データ
+│   ├── platforms.json                 # 実施場所の日英表示名・CSSクラス
+│   ├── roles.json                     # 役職の英訳
+│   ├── exceptions.json                # 日英分離の例外
+│   ├── locales/
+│   │   ├── ja.json                    # 日本語の画面文言
+│   │   └── en.json                    # 英語の画面文言
 │   └── programs-with-abbreviations.csv # 略称付きの13列CSV例（299件）
 └── tests/
     ├── smoke.cjs                      # Node.jsで動く回帰テスト（模擬DOM）
@@ -175,9 +181,16 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 - 未登録組織は「研究所・その他の組織」の末尾に名称順で表示する。略称の指定がなければ各言語の名称の先頭3文字を使う。
 - 正式名称を変更するときは、企画側の組織名も照合できるように更新する。
 
+### 表示用辞書の更新
+
+- `data/platforms.json` のキーはCSVの実施場所と完全一致させる。`ja` と `en` は表示名、`className` はCSSの色分けに使う。未登録なら原文と `other` を使用する。
+- `data/roles.json` は役職の原文をキー、英訳を値とする。未登録の場合は原文を表示する。
+- `data/locales/ja.json` と `en.json` は同じキーを使う。CSVエラー文の `{row}` は行番号に置き換わる。辞書取得前の読み込み案内と取得失敗時の案内は `script/app.js` に残す。
+- 起動時に7つのJSONを並行取得する。公開時は `data/` 以下の辞書も一緒に配置する。
+
 ### 日英併記
 
-`splitLanguage` は、既知の例外（`data/data.json` の `exceptions`、現行63件）を優先し、スラッシュ、括弧、ダッシュ・改行等の区切りを文脈に応じて解析する。日本語と英語の混在を機械的翻訳する処理ではない。判定できない場合は原文表示。講演者名等に英語の元データがない場合も原文が残る。
+`splitLanguage` は、既知の例外（`data/exceptions.json`、現行63件）を優先し、スラッシュ、括弧、ダッシュ・改行等の区切りを文脈に応じて解析する。日本語と英語の混在を機械的翻訳する処理ではない。判定できない場合は原文表示。講演者名等に英語の元データがない場合も原文が残る。
 
 ## 7. 回帰テスト
 
