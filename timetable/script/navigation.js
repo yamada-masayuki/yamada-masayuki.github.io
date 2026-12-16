@@ -49,7 +49,11 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
     nav.append(arrow(-1, () => go(values[idx - 1]), idx <= 0));
     const chips = el('div', 'chips ' + (mode === 'hour' ? 'hourchips' : ''));
     for (const v of values) {
-      const b = btn(mode === 'org' ? orgLabel(v) : clock(v), () => go(v));
+      const b = btn(mode === 'org' ? orgLabel(v) : '', () => go(v));
+      if (mode === 'hour') {
+        b.append(el('span', 'hour-label', clock(v)));
+        b.setAttribute('aria-label', clock(v) + ' · ' + t('viewHour'));
+      }
       b.setAttribute('aria-pressed', String(selected === v));
       if (selected === v) b.dataset.current = '1';
       chips.append(b);

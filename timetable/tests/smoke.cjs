@@ -83,6 +83,13 @@ evalj("switchMode('org',{org:layout.columns[0].name})");assert.equal(nodes.conte
 evalj("switchMode('hour',{hour:660})");assert.equal(nodes.hourMode.getAttribute('aria-pressed'),'true');const hourCount=evalj("baseRows.filter(r=>kind(r)==='timed'&&min(r.start)<720&&min(r.end)>660).length");assert.equal(nodes.content.querySelectorAll('.hourcard').length,hourCount);
 assert.equal(nodes.content.querySelector('.underway-count').textContent,'6');
 assert.equal(nodes.content.querySelector('.starting-count').textContent,'13');
+const hourButtons = () => nodes.navigation.querySelector('.hourchips').children;
+assert(hourButtons().every(b=>/^\d{2}:00$/.test(b.children[0].textContent)));
+hourButtons().find(b=>b.children[0].textContent==='13:00').onclick();
+const chosen = hourButtons().filter(b=>b.getAttribute('aria-pressed')==='true');
+assert.equal(chosen.length,1);
+assert(chosen[0].getAttribute('aria-label').startsWith('13:00'));
+assert.equal(nodes.content.querySelector('.focusTitle').textContent,'13:00 – 14:00');
 evalj("switchMode('hour',{hour:600})");
 assert.equal(nodes.content.querySelector('.underway-count').textContent,'0');
 evalj("switchMode('hour',{hour:660})");
