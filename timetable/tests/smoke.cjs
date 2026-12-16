@@ -1,10 +1,36 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+// Node exposes ES modules in isolated VM contexts behind this flag.
+if (!vm.SourceTextModule) {
+  const result = require('node:child_process').spawnSync(
+    process.execPath, ['--experimental-vm-modules', __filename], {stdio:'inherit'}
+  );
+  if (result.error) throw result.error;
+  process.exit(result.status ?? 1);
+}
 const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 assert(html.includes('<link rel="stylesheet" href="style/style.css">'));
-assert(html.includes('<script src="script/app.js"></script>'));
+assert(html.includes('<script type="module" src="script/app.js"></script>'));
 const css=fs.readFileSync(path.join(root,'style/style.css'),'utf8');
-const source=fs.readFileSync(path.join(root,'script/app.js'),'utf8');
+const modules = new Map();
+const sources = [];
+function loadModule(filename) {
+  if (!modules.has(filename)) {
+    let source = fs.readFileSync(filename, 'utf8');
+    sources.push(source);
+    // Keep legacy assertions inside the test VM, with access to module-local state.
+    if (filename === path.join(root, 'script/app.js')) {
+      source += `
+        import {keys} from './data.js';
+        import {ui, platforms, exceptions} from './i18n.js';
+        import {organizations, organizationFor, buildOrganizations, optionalKeys} from './organization.js';
+        export const inspect = expression => eval(expression);
+      `;
+    }
+    modules.set(filename, new vm.SourceTextModule(source, {context, identifier: filename}));
+  }
+  return modules.get(filename);
+}
 class Node {
  constructor(tag='div',id=''){this.tagName=tag;this.id=id;this.children=[];this.dataset={};this.attributes={};this.className='';this.hidden=false;this.scrollLeft=0;this.scrollTop=0;this.clientWidth=id==='minimap'?380:id==='viewport'?390:100;this.clientHeight=id==='minimap'?30:700;this.style={setProperty(k,v){this[k]=v}};this.val='';this.classList={add:x=>this.className+=' '+x,remove:x=>this.className=this.className.split(' ').filter(c=>c!==x).join(' '),toggle:(x,b)=>b?this.classList.add(x):this.classList.remove(x)};}
  get value(){return this.val} set value(v){this.val=String(v)}
@@ -34,7 +60,12 @@ context.fetch=async url=>{
   return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,url),'utf8'))};
 };
 async function run(){
-vm.createContext(context);await vm.runInContext(source,context);const evalj=s=>vm.runInContext(s,context);
+vm.createContext(context);
+const app = loadModule(path.join(root, 'script/app.js'));
+await app.link((specifier, parent) => loadModule(path.resolve(path.dirname(parent.identifier), specifier)));
+await app.evaluate();
+const evalj = app.namespace.inspect;
+const source = sources.join('\n');
 assert(evalj('data.every(row => platforms.has(row.location))'));
 assert.equal(evalj("locLabel('未登録')"),'未登録');
 assert.equal(evalj("cls('未登録')"),'other');
@@ -87,19 +118,23 @@ const revised=[columns.join(','),...evalj('parseCSV(csvText)').map(row=>
   columns.map(key=>quote(row[key])).join(',')
 )].join('\r\n');
 context.revised=revised;
+context.invalidOverrides = revised.replace(/"",""(?=\r\n|$)/, '"LONG",""');
+const previousRows=evalj("data");
+assert.throws(()=>evalj("replacePrograms(invalidOverrides)"),/characters|文字/);
+assert.strictEqual(evalj("data"),previousRows);
 assert(evalj("JSON.stringify(data)===JSON.stringify(parseCSV(csvText))"));
 assert.equal(evalj('parseCSV(revised).length'),299);assert.equal(evalj('Object.keys(parseCSV(revised)[0]).length'),13);
 const initialLaw=evalj("data.find(r=>r.organization.startsWith('法学部')).organization");
 context.initialLaw=initialLaw;assert.equal(evalj("shortOrgFor(initialLaw,'ja')"),'法');assert.equal(evalj("shortOrgFor(initialLaw,'en')"),'Law');
-evalj("orgShortIndex=buildOrgShortIndex(parseCSV(csvText))");
+evalj("setOrgShortIndex(buildOrgShortIndex(parseCSV(csvText)))");
 assert.equal(evalj("shortOrgFor(initialLaw,'ja')"),'法'); // Legacy fallback.
-evalj("var customRows=parseCSV(revised); customRows.forEach(r=>{if(r.organization===initialLaw){r.organization_short_ja='法律';r.organization_short_en='LGR'}});orgShortIndex=buildOrgShortIndex(customRows)");
+evalj("globalThis.customRows=parseCSV(revised); customRows.forEach(r=>{if(r.organization===initialLaw){r.organization_short_ja='法律';r.organization_short_en='LGR'}});setOrgShortIndex(buildOrgShortIndex(customRows))");
 assert.equal(evalj("shortOrgFor(initialLaw,'ja')"),'法律');assert.equal(evalj("shortOrgFor(initialLaw,'en')"),'LGR');
-evalj("var sparse=customRows.map(r=>({...r}));sparse.filter(r=>r.organization===initialLaw).slice(1).forEach(r=>{r.organization_short_ja='';r.organization_short_en=''});orgShortIndex=buildOrgShortIndex(sparse)");
+evalj("globalThis.sparse=customRows.map(r=>({...r}));sparse.filter(r=>r.organization===initialLaw).slice(1).forEach(r=>{r.organization_short_ja='';r.organization_short_en=''});setOrgShortIndex(buildOrgShortIndex(sparse))");
 assert.equal(evalj("shortOrgFor(initialLaw,'ja')"),'法律');
 assert.throws(()=>evalj("sparse.filter(r=>r.organization===initialLaw)[1].organization_short_ja='法';buildOrgShortIndex(sparse)"),/Conflicting|一致/);
 assert.throws(()=>evalj("sparse[0].organization_short_en='LONG';buildOrgShortIndex(sparse)"),/characters|文字/);
-evalj("data=customRows;orgShortIndex=buildOrgShortIndex(data);indexTitles();filters(true);render()");
+evalj("data=customRows;setOrgShortIndex(buildOrgShortIndex(data));indexTitles();filters(true);render()");
 nodes.query.value='LGR';evalj('render()');assert.equal(evalj("baseRows.every(r=>r.organization===initialLaw)"),true);assert(evalj('baseRows.length')>0);
 console.log('11-column import, 13-column import, bilingual overrides, blank fallback, conflicts, length, abbreviation search verified');
 assert.equal(nodes.clearSearch.hidden,false);
@@ -225,7 +260,7 @@ assert.equal(nodes.navigation.children.length,0);
 console.log('Compact overview header, accessible minimap, and navigation across view changes verified.');
 
 // Synthetic time axis: exact boundaries and crossing events.
-evalj("var testAxis=makeTimeAxis(600,840,2.5,[{start:'10:15',end:'10:45'},{start:'13:00',end:'13:25'}],true)");
+evalj("globalThis.testAxis=makeTimeAxis(600,840,2.5,[{start:'10:15',end:'10:45'},{start:'13:00',end:'13:25'}],true)");
 assert.equal(evalj('testAxis.height'),450);
 assert.equal(evalj('testAxis.position(780)'),300);
 assert.equal(evalj('testAxis.position(720)'),225);
