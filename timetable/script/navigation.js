@@ -1,0 +1,146 @@
+import { $, el, btn } from './dom.js';
+import { t } from './i18n.js';
+import { orgLabel } from './organization.js';
+import { clock } from './schedule.js';
+import { openOrgDialog } from './dialog.js';
+import { mode, names, hours, selectedOrg, selectedHour, selectView } from './state.js';
+
+export function activeSheet(content, viewport) {
+  const sheets = [...content.querySelectorAll('.sheet')],
+    top = viewport.getBoundingClientRect().top;
+  if (!sheets.length) return null;
+  return sheets.find((s) => s.getBoundingClientRect().bottom > top + 25) || sheets.at(-1);
+}
+
+export function createNavigation({ content, viewport, getLayout }, render, refreshMap) {
+  let lastAll = { x: 0, org: '' },
+    lastGrid = null;
+  function resetPosition() {
+    lastAll = { x: 0, org: '' };
+    lastGrid = null;
+  }
+  function navigateToOrg(name) {
+    switchMode('org', { org: name });
+  }
+  function arrow(direction, fn, disabled) {
+    const b = btn(direction < 0 ? '‹' : '›', fn, 'arrow', t(direction < 0 ? 'previous' : 'next'));
+    b.disabled = disabled;
+    return b;
+  }
+  function renderNav() {
+    const nav = $('navigation');
+    nav.replaceChildren();
+    nav.className = 'navigation ' + (mode === 'org' ? 'orgnav' : '');
+    for (const [id, m] of [
+      ['allMode', 'all'],
+      ['orgMode', 'org'],
+      ['hourMode', 'hour'],
+    ])
+      $(id).setAttribute('aria-pressed', String(mode === m));
+    // The overview uses its own table and minimap for navigation; no extra toolbar is needed.
+    nav.hidden = mode === 'all';
+    if (mode === 'all') return;
+    const back = btn('↖ ' + t('whole'), () => switchMode('all'), 'navall', t('returnAll'));
+    nav.append(back);
+    const values = mode === 'org' ? names : hours,
+      selected = mode === 'org' ? selectedOrg : selectedHour,
+      idx = values.indexOf(selected),
+      go = (v) => (mode === 'org' ? navigateToOrg(v) : switchMode('hour', { hour: v }));
+    nav.append(arrow(-1, () => go(values[idx - 1]), idx <= 0));
+    const chips = el('div', 'chips ' + (mode === 'hour' ? 'hourchips' : ''));
+    for (const v of values) {
+      const b = btn(mode === 'org' ? orgLabel(v) : clock(v), () => go(v));
+      b.setAttribute('aria-pressed', String(selected === v));
+      if (selected === v) b.dataset.current = '1';
+      chips.append(b);
+    }
+    nav.append(
+      chips,
+      arrow(1, () => go(values[idx + 1]), idx < 0 || idx >= values.length - 1),
+    );
+    if (mode === 'org')
+      nav.append(btn(t('orgList') + ' ▾', () => openOrgDialog(navigateToOrg), 'navall'));
+    requestAnimationFrame(() => {
+      const cur = chips.querySelector('[data-current]');
+      if (cur)
+        chips.scrollLeft =
+          cur.offsetLeft - chips.offsetLeft - (chips.clientWidth - cur.clientWidth) / 2;
+    });
+  }
+  function anchor() {
+    const layout = getLayout(),
+      s = activeSheet(content, viewport);
+    if (!s || !layout) return null;
+    const rail = s.querySelector('.rail');
+    return {
+      group: s.dataset.group,
+      minute: layout.axes
+        .get(s.dataset.group)
+        .minuteAt(
+          Math.max(0, viewport.getBoundingClientRect().top - rail.getBoundingClientRect().top),
+        ),
+    };
+  }
+  function restoreAnchor(a) {
+    const layout = getLayout();
+    if (!a || !layout) return;
+    const s =
+      [...content.querySelectorAll('.sheet')].find((x) => x.dataset.group === a.group) ||
+      content.querySelector('.sheet');
+    if (!s) return;
+    const rail = s.querySelector('.rail');
+    const off =
+      rail.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop;
+    const sheetTop =
+      s.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop;
+    viewport.scrollTop = Math.max(
+      0,
+      a.minute === layout.start
+        ? sheetTop
+        : off + layout.axes.get(s.dataset.group).position(a.minute),
+    );
+  }
+  function switchMode(next, { org: targetOrg, hour } = {}) {
+    const prior = mode,
+      a = anchor();
+    if (
+      prior === next &&
+      (!targetOrg || targetOrg === selectedOrg) &&
+      (hour == null || hour === selectedHour)
+    )
+      return;
+    if (prior === 'all' && next !== 'all') {
+      const layout = getLayout();
+      let x = viewport.scrollLeft;
+      const c = targetOrg && layout?.columns.find((c) => c.name === targetOrg);
+      if (c && (c.x + c.width <= x || c.x >= x + viewport.clientWidth - layout.rail)) x = c.x;
+      lastAll = { x, org: targetOrg || selectedOrg };
+    }
+    if (prior !== 'hour' && next === 'hour') lastGrid = a;
+    if (prior === 'hour' && next === 'hour' && hour === undefined) return;
+    selectView(next, targetOrg, hour);
+    if (next === 'all') {
+      const restore =
+        prior === 'hour'
+          ? lastGrid
+            ? { ...lastGrid, minute: selectedHour ?? lastGrid.minute }
+            : null
+          : a;
+      render({ at: restore, x: lastAll.x, animate: true });
+      const layout = getLayout();
+      if (prior === 'org' && selectedOrg !== lastAll.org && layout) {
+        const c = layout.columns.find((c) => c.name === selectedOrg);
+        if (c) viewport.scrollLeft = c.x;
+      }
+      refreshMap(true);
+    } else if (next === 'org') {
+      render({ at: prior === 'hour' ? lastGrid : a, animate: true });
+    } else render({ animate: true });
+  }
+  function bindNavigation() {
+    $('allMode').onclick = () => switchMode('all');
+    $('orgMode').onclick = () => switchMode('org');
+    $('hourMode').onclick = () => switchMode('hour');
+  }
+  return { bindNavigation, switchMode, renderNav, anchor, restoreAnchor, resetPosition };
+}

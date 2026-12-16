@@ -22,7 +22,8 @@ function loadModule(filename) {
     if (filename === path.join(root, 'script/app.js')) {
       source += `
         import {keys} from './data.js';
-        import {baseRows} from './state.js';
+        import {labelSegments} from './minimap.js';
+        import {names,hours,selectedOrg,selectedHour,baseRows} from './state.js';
         import {geometry} from './timeline.js';
         import {kind,min,makeTimeAxis} from './schedule.js';
         import {org,orgOrder,isFaculty,shortOrgFor,buildOrgShortIndex,setOrgShortIndex} from './organization.js';
@@ -104,9 +105,30 @@ nodes.prefix.value='';evalj('render()');assert.equal(nodes.content.querySelector
 nodes.prefix.value='002';evalj('render()');assert.equal(nodes.content.querySelectorAll('.event').length,157);
 evalj("setLanguage('en')");assert(nodes.count.textContent.includes('programs'));
 const csv=fs.readFileSync(path.join(root,'data/programs.csv'),'utf8');context.csvText=csv;assert.equal(evalj('parseCSV(csvText).length'),299);evalj('render()');
-const before=nodes.viewport.scrollLeft;evalj("drag={id:1,offset:10}; dragTo(300)");assert(nodes.viewport.scrollLeft>before);console.log('drag scroll',nodes.viewport.scrollLeft,'hour count',hourCount);
-for(const px of [0,10,50,200,379,380]){context.px=px;const x=evalj('mapToTable(px)');context.xx=x;assert(Math.abs(evalj('tableToMap(xx)')-px)<1e-6);}
-assert(evalj('mapModel.segments.every(c=>c.pw>=11.5-1e-6)'));
+const before=nodes.viewport.scrollLeft;
+const pointer = {button:0, pointerId:1, clientX:8, preventDefault(){}};
+nodes.minimap.events.pointerdown(pointer);
+nodes.minimap.events.pointermove({...pointer,clientX:300});
+nodes.minimap.events.pointerup(pointer);
+assert(!nodes.minimap.className.includes('dragging'));
+assert(nodes.viewport.scrollLeft>before);console.log('drag scroll',nodes.viewport.scrollLeft,'hour count',hourCount);
+const dragPosition = nodes.viewport.scrollLeft;
+nodes.minimap.events.pointermove({...pointer,clientX:40});
+assert.equal(nodes.viewport.scrollLeft,dragPosition);
+const keyOnMap = key => nodes.minimap.events.keydown({key,preventDefault(){}});
+keyOnMap('Home');
+assert.equal(nodes.viewport.scrollLeft,0);
+keyOnMap('ArrowRight');
+const shifted = nodes.viewport.scrollLeft;
+assert(shifted>0);
+assert.equal(Number(nodes.minimap.getAttribute('aria-valuenow')),Math.round(shifted));
+nodes.hourMode.onclick();
+assert(nodes.mapwrap.hidden);
+nodes.allMode.onclick();
+assert.equal(nodes.viewport.scrollLeft,shifted);
+assert(!nodes.mapwrap.hidden);
+for(const px of [0,10,50,200,379,380]){context.px=px;const x=evalj('minimap.mapToTable(px)');context.xx=x;assert(Math.abs(evalj('minimap.tableToMap(xx)')-px)<1e-6);}
+assert(evalj('labelSegments(layout.columns,380).every(c=>c.pw>=11.5-1e-6)'));
 assert.equal(evalj('new Set(organizations.values()).size'),30);
 assert(evalj('data.every(r=>organizationFor(r.organization))'));
 assert(evalj("org({organization:' Faculty  of Law '})===org({organization:'法学部'})"));
@@ -375,10 +397,10 @@ console.log('College of Design classification, ordering and selection verified.'
 // Width mappings and the pointer behavior are tested above.
 nodes.prefix.value='001';nodes.query.value='';nodes.viewport.clientWidth=390;nodes.minimap.clientWidth=380;
 evalj("switchMode('all');render()");
-assert.equal(evalj('mapModel.h'),38);
+assert.equal(nodes.mapCanvas.height,38);
 assert.equal(nodes.minimap.className.includes('no-scroll'),false);
 assert.equal(nodes.mapThumb.className.includes('narrow-handle'),Number(nodes.minimap.dataset.thumbWidth)<38);
-nodes.minimap.clientWidth=120;evalj('refreshMap(true)');
+nodes.minimap.clientWidth=120;evalj('minimap.refreshMap(true)');
 assert.equal(nodes.mapThumb.className.includes('narrow-handle'),true);
 nodes.minimap.clientWidth=380;nodes.viewport.clientWidth=2560;evalj('render()');
 assert.equal(nodes.mapThumb.className.includes('narrow-handle'),Number(nodes.minimap.dataset.thumbWidth)<38);
