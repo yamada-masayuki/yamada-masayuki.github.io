@@ -22,7 +22,11 @@ function loadModule(filename) {
     if (filename === path.join(root, 'script/app.js')) {
       source += `
         import {keys} from './data.js';
-        import {ui, platforms, exceptions} from './i18n.js';
+        import {baseRows} from './state.js';
+        import {geometry} from './timeline.js';
+        import {kind,min,makeTimeAxis} from './schedule.js';
+        import {org,orgOrder,isFaculty,shortOrgFor,buildOrgShortIndex,setOrgShortIndex} from './organization.js';
+        import {ui, platforms, exceptions, cls, locLabel, roleLabel, splitLanguage} from './i18n.js';
         import {organizations, organizationFor, buildOrganizations, optionalKeys} from './organization.js';
         export const inspect = expression => eval(expression);
       `;
@@ -120,7 +124,7 @@ const revised=[columns.join(','),...evalj('parseCSV(csvText)').map(row=>
 context.revised=revised;
 context.invalidOverrides = revised.replace(/"",""(?=\r\n|$)/, '"LONG",""');
 const previousRows=evalj("data");
-assert.throws(()=>evalj("replacePrograms(invalidOverrides)"),/characters|文字/);
+assert.throws(()=>evalj("replacePrograms(parseCSV(invalidOverrides))"),/characters|文字/);
 assert.strictEqual(evalj("data"),previousRows);
 assert(evalj("JSON.stringify(data)===JSON.stringify(parseCSV(csvText))"));
 assert.equal(evalj('parseCSV(revised).length'),299);assert.equal(evalj('Object.keys(parseCSV(revised)[0]).length'),13);
@@ -134,7 +138,7 @@ evalj("globalThis.sparse=customRows.map(r=>({...r}));sparse.filter(r=>r.organiza
 assert.equal(evalj("shortOrgFor(initialLaw,'ja')"),'法律');
 assert.throws(()=>evalj("sparse.filter(r=>r.organization===initialLaw)[1].organization_short_ja='法';buildOrgShortIndex(sparse)"),/Conflicting|一致/);
 assert.throws(()=>evalj("sparse[0].organization_short_en='LONG';buildOrgShortIndex(sparse)"),/characters|文字/);
-evalj("data=customRows;setOrgShortIndex(buildOrgShortIndex(data));indexTitles();filters(true);render()");
+evalj("replacePrograms(customRows);filters(true);render()");
 nodes.query.value='LGR';evalj('render()');assert.equal(evalj("baseRows.every(r=>r.organization===initialLaw)"),true);assert(evalj('baseRows.length')>0);
 console.log('11-column import, 13-column import, bilingual overrides, blank fallback, conflicts, length, abbreviation search verified');
 assert.equal(nodes.clearSearch.hidden,false);
@@ -307,31 +311,30 @@ for(const w of [390,1440]){
 nodes.prefix.value='001';nodes.query.value='';evalj("switchMode('all');render()");
 const orgWithTimed=evalj("layout.columns.find(c=>c.lanes>0).name");
 context.name=orgWithTimed;evalj("switchMode('org',{org:name})");
-assert(evalj("(()=>{const original=baseRows;const timed=original.filter(r=>org(r)===selectedOrg&&kind(r)==='timed');const busy=min(timed[0].start);const hour=Math.floor(busy/60)*60;const group=prefix(timed[0]);const geo=geometry(timed);return !geo.axes.get(group).bands.find(b=>b.start===hour).compressed})()"));
+assert(evalj("(()=>{const original=baseRows;const timed=original.filter(r=>org(r)===selectedOrg&&kind(r)==='timed');const busy=min(timed[0].start);const hour=Math.floor(busy/60)*60;const group=prefix(timed[0]);const geo=geometry(timed,content,viewport);return !geo.axes.get(group).bands.find(b=>b.start===hour).compressed})()"));
 console.log('Time-axis compression and inverse mapping verified.');
 
 // Remove all visible matching programs in a previously occupied hour, while
 // retaining other hours of the same organization and the original stored data.
 const testedHiddenHour=evalj(`(()=>{
- const saved=baseRows, savedOrg=selectedOrg;
- try{
+ const saved=baseRows;
   for(const name of uniq(baseRows.map(org))){
-   selectedOrg=name;
+
    const timed=saved.filter(r=>org(r)===name&&kind(r)==='timed');
    for(const r of timed){
     const h=Math.floor(min(r.start)/60)*60,g=prefix(r);
     const hides=x=>org(x)===name&&prefix(x)===g&&kind(x)==='timed'&&min(x.start)<h+60&&min(x.end)>h;
     const remaining=timed.filter(x=>!hides(x));
     if(!remaining.some(x=>prefix(x)===g))continue;
-    baseRows=saved.filter(x=>!hides(x));
-    const geo=geometry(remaining),band=geo.axes.get(g).bands.find(b=>b.start===h);
+    const filtered=saved.filter(x=>!hides(x));
+    const geo=geometry(remaining,content,viewport,filtered,name),band=geo.axes.get(g).bands.find(b=>b.start===h);
     if(!band)continue;
     if(band.compressed)throw Error('Search-hidden hour was compressed');
     return true;
    }
   }
   return false;
- }finally{baseRows=saved;selectedOrg=savedOrg}
+
 })()`);
 assert(testedHiddenHour);
 console.log('Confirmed a search-hidden occupied hour retains full height.');
@@ -356,11 +359,17 @@ assert(evalj("isFaculty('UTokyo College of Design')"));
 assert.equal(evalj('new Set([...organizations.values()].filter(o=>o.category==="faculty")).size'),11);
 assert(evalj("orgOrder('薬学部/Faculty of Pharmaceutical Sciences','UTokyo College of Design')<0"));
 assert(evalj("orgOrder('UTokyo College of Design','附属図書館/Library')<0"));
-evalj('openOrgDialog()');
+nodes.orgMode.onclick();
+nodes.navigation.querySelectorAll('.navall').at(-1).onclick();
+assert(nodes.orgDialog.open);
 const grids=nodes.orgChoices.querySelectorAll('.org-choice-grid');
 assert(grids[0].children.some(b=>b.children[0].textContent==='UTokyo College of Design'));
 assert(!grids[1].children.some(b=>b.children[0].textContent==='UTokyo College of Design'));
-console.log('College of Design classification and ordering verified.');
+grids[0].children.find(b=>b.children[0].textContent==='UTokyo College of Design').onclick();
+assert(!nodes.orgDialog.open);
+assert.equal(evalj('selectedOrg'),'UTokyo College of Design');
+assert.equal(evalj('mode'),'org');
+console.log('College of Design classification, ordering and selection verified.');
 
 // The label canvas remains independent from the separate grip rail.
 // Width mappings and the pointer behavior are tested above.

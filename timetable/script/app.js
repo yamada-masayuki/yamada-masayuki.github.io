@@ -1,103 +1,28 @@
 import { loadData, parseCSV } from './data.js';
+import { configureLocale, selectLanguage, lang, t, jp } from './i18n.js';
+import { configureOrganizations, orgLabel, shortOrg } from './organization.js';
+import { clock } from './schedule.js';
+import { $, el, btn, groupName } from './dom.js';
+import { bindDialogs, refreshDetail, openOrgDialog } from './dialog.js';
+import { renderSchedule } from './timeline.js';
+import { renderHour } from './cards.js';
 import {
-  configureLocale,
-  selectLanguage,
-  lang,
-  t,
-  jp,
-  local,
-  splitLanguage,
-  locLabel,
-  cls,
-  role,
-  roleLabel,
-} from './i18n.js';
-import {
-  configureOrganizations,
-  org,
-  orgLabel,
-  orgOrder,
-  isFaculty,
-  buildOrgShortIndex,
-  setOrgShortIndex,
-  shortOrgFor,
-  shortOrg,
-} from './organization.js';
-import { min, clock, kind, order, scheduleBounds, arrange, makeTimeAxis } from './schedule.js';
-const prefix = (r) => r.id.split('-')[0];
-const $ = (id) => document.getElementById(id),
-  el = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text !== undefined) n.textContent = text;
-    return n;
-  };
-let data,
-  mode = 'all',
-  activeDetail = null,
-  noticeType = '',
-  noticeText = '';
-// One location label component used in the timeline, cards and modal.
-// The square uses currentColor, so it always matches the label hue.
-function platformLabel(location, extra = '') {
-  const label = el('span', 'platform-label ' + cls(location) + (extra ? ' ' + extra : ''));
-  label.append(el('span', 'platform-text', locLabel(location)));
-  return label;
-}
-// Identical English source titles can refer to different Japanese topics. Keep the original topic as a qualifier.
-let duplicates = new Set();
-function indexTitles() {
-  const map = new Map();
-  for (const r of data) {
-    const [ja, en] = splitLanguage(r.title),
-      k = org(r) + '\0' + en;
-    if (!map.has(k)) map.set(k, new Set());
-    map.get(k).add(ja);
-  }
-  duplicates = new Set([...map].filter(([, v]) => v.size > 1).map(([k]) => k));
-}
-function title(r) {
-  const [ja, en] = splitLanguage(r.title);
-  return lang === 'ja'
-    ? ja
-    : duplicates.has(org(r) + '\0' + en) && ja !== en
-      ? en + ' — ' + ja
-      : en;
-}
-
-function showDetail(r) {
-  activeDetail = r;
-  $('detailId').textContent = r.id;
-  const box = $('detailBody');
-  box.replaceChildren(el('h2', '', title(r)));
-  const dl = el('dl');
-  for (const [k, v] of [
-    [t('org'), orgLabel(org(r))],
-    [t('period'), r.start + ' – ' + r.end],
-    [t('location'), locLabel(r.location)],
-    [t('speaker'), r.speaker],
-    [t('role'), roleLabel(r)],
-    [t('capacity'), r.capacity_display],
-  ])
-    if (v) {
-      const dd = el('dd');
-      if (k === t('location')) dd.append(platformLabel(r.location));
-      else dd.textContent = v;
-      dl.append(el('dt', '', k), dd);
-    }
-  box.append(dl);
-  const details = el('details', 'original');
-  details.append(el('summary', '', t('original')), el('p', '', r.title), el('p', '', org(r)));
-  box.append(details);
-  if (!$('detail').open) $('detail').showModal();
-}
-
-let selectedOrg = '',
-  selectedHour = null,
-  baseRows = [],
-  names = [],
-  hours = [],
-  layout = null,
+  data,
+  mode,
+  noticeType,
+  noticeText,
+  selectedOrg,
+  selectedHour,
+  names,
+  hours,
+  prefix,
+  uniq,
+  filterPrograms,
+  selectView,
+  setNotice,
+  replacePrograms,
+} from './state.js';
+let layout = null,
   mapModel = null,
   mapGroup = '',
   lastAll = { x: 0, y: 0, org: '' },
@@ -108,7 +33,6 @@ const viewport = $('viewport'),
   map = $('minimap'),
   thumb = $('mapThumb');
 const prefersReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const uniq = (xs) => [...new Set(xs)];
 function options(id, values, label, chosen, formatter = (v) => v) {
   const s = $(id);
   s.replaceChildren(new Option(label, ''), ...values.map((v) => new Option(formatter(v), v)));
@@ -141,236 +65,6 @@ function updateUI() {
   $('notice').textContent = noticeType ? t(noticeType) + noticeText : '';
   map.setAttribute('aria-label', t('minimap') + ' · ' + t('dragHint'));
   document.querySelector('.modes').setAttribute('aria-label', t('view'));
-}
-function getRows() {
-  const q = $('query').value.normalize('NFKC').toLowerCase().trim(),
-    p = $('prefix').value;
-  return data
-    .filter(
-      (r) =>
-        (!p || prefix(r) === p) &&
-        q
-          .split(/\s+/)
-          .every((w) =>
-            [
-              r.title,
-              r.id,
-              r.location,
-              locLabel(r.location),
-              r.organization,
-              org(r),
-              shortOrgFor(org(r), 'ja'),
-              shortOrgFor(org(r), 'en'),
-              r.speaker,
-              role(r),
-            ]
-              .join(' ')
-              .normalize('NFKC')
-              .toLowerCase()
-              .includes(w),
-          ),
-    )
-    .sort(order);
-}
-function btn(label, fn, klass = '', aria = '') {
-  const b = el('button', klass, label);
-  b.type = 'button';
-  b.onclick = fn;
-  if (aria) b.setAttribute('aria-label', aria);
-  return b;
-}
-function icon() {
-  const span = el('span', 'expandicon', '⤢');
-  span.setAttribute('aria-hidden', 'true');
-  return span;
-}
-function groupName(p) {
-  return t('prefix') + ' ' + p;
-}
-function geometry(timed) {
-  const css = getComputedStyle(document.documentElement),
-    factor = 1,
-    scale = parseFloat(css.getPropertyValue('--scale')) * factor,
-    baseWidth = Math.round(parseFloat(css.getPropertyValue('--lane')) * factor),
-    rail = parseFloat(css.getPropertyValue('--rail')),
-    style = getComputedStyle(content),
-    usable = Math.max(
-      70,
-      viewport.clientWidth -
-        parseFloat(style.paddingLeft) -
-        parseFloat(style.paddingRight) -
-        rail -
-        2,
-    );
-  const [start, end] = scheduleBounds(baseRows),
-    groups = uniq(timed.map(prefix)).sort(),
-    orgs = uniq(timed.map(org)).sort(orgOrder);
-  const columns = orgs.map((name) => ({
-    name,
-    lanes: Math.max(
-      1,
-      ...groups.map((g) => arrange(timed.filter((r) => prefix(r) === g && org(r) === name)).lanes),
-    ),
-  }));
-  const total = columns.reduce((s, c) => s + c.lanes, 0);
-  // Focus view fits several concurrent lanes on screen; dense groups may still scroll.
-  const minWidth = mode === 'org' ? Math.min(baseWidth, 96) : baseWidth;
-  const laneWidth = Math.max(minWidth, Math.floor(usable / Math.max(1, total)));
-  let x = 0;
-  for (const c of columns) {
-    c.x = x;
-    c.width = laneWidth * c.lanes;
-    x += c.width;
-  }
-  // Search must not turn a genuinely occupied hour into a compressed gap.
-  const axes = new Map(
-    groups.map((g) => {
-      const scheduled =
-        mode === 'org'
-          ? data.filter((r) => prefix(r) === g && org(r) === selectedOrg && kind(r) === 'timed')
-          : [];
-      return [g, makeTimeAxis(start, end, scale, scheduled, mode === 'org')];
-    }),
-  );
-  return {
-    start,
-    end,
-    scale,
-    height: (end - start) * scale,
-    laneWidth,
-    width: x,
-    columns,
-    groups,
-    rail,
-    axes,
-  };
-}
-function renderTimeline(rs, g, geo) {
-  const axis = geo.axes.get(g);
-  const sheet = el('div', 'sheet');
-  sheet.dataset.group = g;
-  sheet.style.setProperty('--hour', 60 * geo.scale + 'px');
-  const headers = el('div', 'headers'),
-    rail = el('div', 'rail'),
-    tracks = el('div', 'tracks'),
-    corner = el('div', 'corner', t('time'));
-  rail.style.height = axis.height + 'px';
-  sheet.append(corner, headers, rail, tracks);
-  for (const band of axis.bands) {
-    const h = band.start,
-      tick = el('div', 'tick' + (band.compressed ? ' compressed-hour' : ''));
-    tick.style.top = axis.position(h) + 'px';
-    tick.style.height = band.height + 'px';
-    const b = btn(
-      clock(h),
-      () => switchMode('hour', { hour: h, group: g }),
-      'tickbtn',
-      t('viewHour') + ' ' + clock(h) + (band.compressed ? ' · ' + t('compressedHour') : ''),
-    );
-    if (band.compressed) b.title = t('compressedHour');
-    b.append(icon());
-    b.dataset.hour = h;
-    tick.append(b);
-    rail.append(tick);
-  }
-  for (const c of geo.columns) {
-    const head = el('div', 'head'),
-      track = el('div', 'track');
-    head.style.width = track.style.width = c.width + 'px';
-    head.dataset.org = track.dataset.org = c.name;
-    track.style.height = axis.height + 'px';
-    if (axis.variable) {
-      track.classList.add('variable-axis');
-      for (const band of axis.bands) {
-        const cell = el('div', 'timeband' + (band.compressed ? ' compressed-band' : ''));
-        cell.style.top = axis.position(band.start) + 'px';
-        cell.style.height = band.height + 'px';
-        cell.setAttribute('aria-hidden', 'true');
-        track.append(cell);
-      }
-    }
-    const { placed } = arrange(rs.filter((r) => org(r) === c.name));
-    const b = btn(
-      '',
-      () => switchMode('org', { org: c.name, group: g }),
-      'headbtn',
-      t('viewOrg') + ' ' + orgLabel(c.name),
-    );
-    b.append(el('span', 'name', orgLabel(c.name)));
-    if (mode === 'all') b.append(icon());
-    b.title = t('viewOrg') + ' · ' + orgLabel(c.name);
-    b.setAttribute('aria-pressed', mode === 'org' && selectedOrg === c.name);
-    head.append(b);
-    headers.append(head);
-    for (const { r, lane } of placed) {
-      const item = btn('', () => showDetail(r), 'event ' + cls(r.location));
-      const duration = min(r.end) - min(r.start);
-      item.dataset.id = r.id;
-      item.style.top = axis.position(min(r.start)) + 1 + 'px';
-      item.style.height =
-        Math.max(1, axis.position(min(r.end)) - axis.position(min(r.start)) - 2) + 'px'; // Preserve the full timeline geometry; shrink only the event inside its lane.
-      const maxEventWidth =
-        mode === 'org' && matchMedia('(min-width:601px)').matches ? c.width / 2 : Infinity;
-      const eventWidth = Math.min(geo.laneWidth - 4, maxEventWidth);
-      item.style.left = lane * geo.laneWidth + (geo.laneWidth - eventWidth) / 2 + 'px';
-      item.style.width = eventWidth + 'px';
-      if (duration <= 20) item.classList.add('short');
-      if (duration <= 5) {
-        item.classList.add('tiny');
-        item.append(el('b', '', r.start + ' ' + title(r)));
-      } else item.append(el('time', '', r.start + '–' + r.end), el('b', '', title(r)));
-      if (duration >= 35) item.append(platformLabel(r.location, 'evtloc'));
-      item.title = r.start + '–' + r.end + ' ' + title(r);
-      item.setAttribute('aria-label', item.title);
-      track.append(item);
-    }
-    tracks.append(track);
-  }
-  return sheet;
-}
-function card(r) {
-  const b = btn('', () => showDetail(r), 'item hourcard ' + cls(r.location));
-  b.dataset.id = r.id;
-  const meta = el('span', 'meta card-meta');
-  meta.append(el('span', 'card-time', r.start + '–' + r.end), platformLabel(r.location));
-  b.append(el('span', 'orgtag', orgLabel(org(r))), meta, el('b', 'name', title(r)));
-  if (r.speaker) b.append(el('span', 'speaker', r.speaker));
-  if (r.capacity_display) b.append(el('span', 'meta', t('capacity') + ': ' + r.capacity_display));
-  return b;
-}
-// Choose columns from the hour container width, not the number of events.
-// 270px target minimum, 6px gap, 2px padding on each side; at least two columns on desktop.
-function hourColumnCount(containerWidth) {
-  return Math.max(2, Math.floor((containerWidth - 4 + 6) / (270 + 6)));
-}
-function renderCards(rs, caption) {
-  if (!rs.length) return null;
-  const parent = el('section', 'hoursection'),
-    head = el('h2', 'hourheading');
-  head.append(el('span', '', caption), el('small', '', String(rs.length)));
-  const grid = el('div', 'hourgrid');
-  rs.forEach((r) => grid.append(card(r)));
-  parent.append(head, grid);
-  return parent;
-}
-// All-day programs are a normal, permanently visible section. Only unspecified
-// times keep the existing expandable details element.
-function appendUntimed(rs, k, parent, collapsed) {
-  if (!rs.length) return;
-  const allDay = k === 'allDay',
-    d = el(allDay ? 'section' : 'details', allDay ? 'untimed allday' : 'untimed');
-  if (!allDay) d.open = !collapsed;
-  d.append(
-    el(
-      allDay ? 'h3' : 'summary',
-      allDay ? 'untimed-title' : '',
-      t(k) + ' · ' + rs.length + t('count'),
-    ),
-  );
-  const list = el('div', 'hourgrid');
-  rs.forEach((r) => list.append(card(r)));
-  d.append(list);
-  parent.append(d);
 }
 function navigateToOrg(name) {
   switchMode('org', { org: name });
@@ -411,40 +105,14 @@ function renderNav() {
     chips,
     arrow(1, () => go(values[idx + 1]), idx < 0 || idx >= values.length - 1),
   );
-  if (mode === 'org') nav.append(btn(t('orgList') + ' ▾', openOrgDialog, 'navall'));
+  if (mode === 'org')
+    nav.append(btn(t('orgList') + ' ▾', () => openOrgDialog(navigateToOrg), 'navall'));
   requestAnimationFrame(() => {
     const cur = chips.querySelector('[data-current]');
     if (cur)
       chips.scrollLeft =
         cur.offsetLeft - chips.offsetLeft - (chips.clientWidth - cur.clientWidth) / 2;
   });
-}
-function openOrgDialog() {
-  const wrap = $('orgChoices');
-  wrap.replaceChildren();
-  for (const [category, subset] of [
-    [t('faculties'), names.filter((n) => isFaculty(n))],
-    [t('otherOrg'), names.filter((n) => !isFaculty(n))],
-  ]) {
-    if (!subset.length) continue;
-    wrap.append(el('h3', 'orggroup', category));
-    const grid = el('div', 'org-choice-grid');
-    for (const name of subset) {
-      const b = btn('', () => {
-        $('orgDialog').close();
-        navigateToOrg(name);
-      });
-      b.append(
-        el('span', '', orgLabel(name)),
-        el('small', '', baseRows.filter((r) => org(r) === name).length + t('count')),
-      );
-      b.setAttribute('aria-pressed', String(mode === 'org' && selectedOrg === name));
-      grid.append(b);
-    }
-    wrap.append(grid);
-  }
-  if (!names.length) wrap.append(el('p', 'empty', t('empty')));
-  $('orgDialog').showModal();
 }
 function activeSheet() {
   const sheets = [...content.querySelectorAll('.sheet')],
@@ -498,22 +166,7 @@ function render({ preserve = false, at = null, x = null, animate = false } = {})
     oldY = viewport.scrollTop;
   drag = null;
   map.classList.remove('dragging');
-  baseRows = getRows();
-  names = uniq(baseRows.map(org)).sort(orgOrder);
-  const bounds = scheduleBounds(baseRows);
-  hours = [];
-  if (bounds[0] != null) for (let h = bounds[0]; h < bounds[1]; h += 60) hours.push(h);
-  if (!names.includes(selectedOrg)) selectedOrg = names[0] || '';
-  if (!hours.includes(selectedHour)) selectedHour = hours[0] ?? null;
-  const rows = mode === 'org' ? baseRows.filter((r) => org(r) === selectedOrg) : baseRows;
-  const timed = rows.filter((r) => kind(r) === 'timed');
-  const selectedRows =
-    mode === 'hour'
-      ? timed.filter(
-          (r) =>
-            selectedHour != null && min(r.start) < selectedHour + 60 && min(r.end) > selectedHour,
-        )
-      : rows;
+  const { rows, timed, selectedRows } = filterPrograms($('query').value, $('prefix').value);
   const hourCount = selectedRows.length;
   $('count').textContent =
     (mode === 'hour' ? hourCount : rows.length) + ' / ' + data.length + t('count');
@@ -530,80 +183,9 @@ function render({ preserve = false, at = null, x = null, animate = false } = {})
       content.append(el('h2', 'section-title group-title', groupName($('prefix').value)));
     content.append(el('div', 'empty', t('empty')));
   } else if (mode === 'hour') {
-    const body = el('div', 'hourcontent');
-    if (selectedHour != null) {
-      body.append(el('h2', 'focusTitle', clock(selectedHour) + ' – ' + clock(selectedHour + 60)));
-      // Both counts use the same filtered programs that are rendered below.
-      const underway = selectedRows.filter((r) => min(r.start) < selectedHour).length;
-      const starting = selectedRows.length - underway;
-      const summary = el('dl', 'hour-summary');
-      summary.append(
-        el('dt', '', t('timeActive')),
-        el('dd', 'underway-count', String(underway)),
-        el('dt', '', t('timeStarts')),
-        el('dd', 'starting-count', String(starting)),
-      );
-      body.append(summary);
-    } else body.append(el('p', 'empty', t('noHours')));
-    for (const g of uniq(rows.map(prefix)).sort()) {
-      const list = selectedRows.filter((r) => prefix(r) === g);
-      body.append(el('h2', 'section-title group-title', groupName(g)));
-      const ongoing = list.filter((r) => min(r.start) < selectedHour),
-        starting = list.filter((r) => min(r.start) >= selectedHour);
-      for (const [entries, label] of [
-        [ongoing, t('timeActive')],
-        [starting, t('timeStarts')],
-      ]) {
-        const c = renderCards(entries, label);
-        if (c) body.append(c);
-      }
-      if (selectedHour != null && !list.length) body.append(el('p', 'empty', t('noHourPrograms')));
-      const rest = rows.filter((r) => prefix(r) === g);
-      appendUntimed(
-        rest.filter((r) => kind(r) === 'allDay'),
-        'allDay',
-        body,
-        true,
-      );
-      appendUntimed(
-        rest.filter((r) => kind(r) === 'unknown'),
-        'unknown',
-        body,
-        true,
-      );
-    }
-    content.append(body);
-    // Measure only after attaching the container. Existing resize handling rerenders
-    // this view, so the shared column count follows the available width.
-    if (matchMedia('(min-width:601px)').matches) {
-      body.style.setProperty('--hour-columns', String(hourColumnCount(body.clientWidth)));
-    }
+    renderHour(content, rows, selectedRows);
   } else {
-    if (timed.length) layout = geometry(timed);
-    for (const g of uniq(rows.map(prefix)).sort()) {
-      const subset = rows.filter((r) => prefix(r) === g),
-        ts = subset.filter((r) => kind(r) === 'timed');
-      const sec = el('section', 'section');
-      sec.append(el('h2', 'section-title group-title', groupName(g)));
-      if (mode === 'org')
-        sec.append(
-          el('h2', 'section-title', orgLabel(selectedOrg) + ' · ' + subset.length + t('count')),
-        );
-      if (ts.length) sec.append(renderTimeline(ts, g, layout));
-      appendUntimed(
-        subset.filter((r) => kind(r) === 'allDay'),
-        'allDay',
-        sec,
-        !!ts.length,
-      );
-      appendUntimed(
-        subset.filter((r) => kind(r) === 'unknown'),
-        'unknown',
-        sec,
-        !!ts.length,
-      );
-      content.append(sec);
-    }
+    layout = renderSchedule(content, viewport, rows, timed, switchMode);
   }
   $('mapwrap').hidden = !(
     layout &&
@@ -635,7 +217,7 @@ function render({ preserve = false, at = null, x = null, animate = false } = {})
   }
   refreshMap(true);
 }
-function switchMode(next, { org: targetOrg, hour, group } = {}) {
+function switchMode(next, { org: targetOrg, hour } = {}) {
   const prior = mode,
     a = anchor();
   if (
@@ -651,10 +233,8 @@ function switchMode(next, { org: targetOrg, hour, group } = {}) {
     lastAll = { x, y: viewport.scrollTop, org: targetOrg || selectedOrg };
   }
   if (prior !== 'hour' && next === 'hour') lastGrid = a;
-  if (targetOrg) selectedOrg = targetOrg;
-  if (hour != null) selectedHour = hour;
   if (prior === 'hour' && next === 'hour' && hour === undefined) return;
-  mode = next;
+  selectView(next, targetOrg, hour);
   if (next === 'all') {
     const restore =
       prior === 'hour'
@@ -901,17 +481,8 @@ function setLanguage(l) {
   updateUI();
   filters();
   render({ preserve: true });
-  if ($('detail').open && activeDetail) showDetail(activeDetail);
+  refreshDetail();
 }
-function replacePrograms(csv) {
-  const rows = parseCSV(csv);
-  // Validate all overrides before replacing the currently displayed programs.
-  const abbreviations = buildOrgShortIndex(rows);
-  data = rows;
-  setOrgShortIndex(abbreviations);
-  indexTitles();
-}
-
 async function initialize() {
   document.body.inert = true;
   $('notice').textContent = '読み込み中…';
@@ -919,7 +490,7 @@ async function initialize() {
     const resources = await loadData();
     configureLocale(resources);
     configureOrganizations(resources.master);
-    replacePrograms(resources.csv);
+    replacePrograms(parseCSV(resources.csv));
   } finally {
     document.body.inert = false;
   }
@@ -928,14 +499,7 @@ async function initialize() {
   $('allMode').onclick = () => switchMode('all');
   $('orgMode').onclick = () => switchMode('org');
   $('hourMode').onclick = () => switchMode('hour');
-  $('closeOrg').onclick = () => $('orgDialog').close();
-  $('orgDialog').onclick = (e) => {
-    if (e.target === $('orgDialog')) $('orgDialog').close();
-  };
-  $('close').onclick = () => $('detail').close();
-  $('detail').onclick = (e) => {
-    if (e.target === $('detail')) $('detail').close();
-  };
+  bindDialogs();
   $('ja').onclick = () => setLanguage('ja');
   $('en').onclick = () => setLanguage('en');
   $('prefix').onchange = () => render();
@@ -959,19 +523,15 @@ async function initialize() {
   $('file').onchange = async () => {
     try {
       if (!$('file').files.length) return;
-      replacePrograms(await $('file').files[0].text());
+      replacePrograms(parseCSV(await $('file').files[0].text()));
       filters(true);
       $('query').value = '';
-      mode = 'all';
-      selectedOrg = '';
-      selectedHour = null;
       lastAll = { x: 0, y: 0, org: '' };
-      noticeType = 'imported';
-      noticeText = ' (' + data.length + ')';
+      lastGrid = null;
+      setNotice('imported', ' (' + data.length + ')');
       render();
     } catch (e) {
-      noticeType = 'error';
-      noticeText = e.message;
+      setNotice('error', e.message);
     } finally {
       updateUI();
       $('file').value = '';
