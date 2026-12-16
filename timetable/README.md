@@ -4,13 +4,13 @@
 
 ## 1. まず動かす
 
-1. `index.html` をブラウザで開く。
+1. 下記のHTTPサーバーを起動してブラウザで開く。
 2. ヘッダーで開催区分、言語（JA/EN）、表示形式を選ぶ。検索欄から日英いずれの語でも検索できる。
 3. 「CSV読込」で別のデータを読み込める。
 
-HTML/CSS/JavaScriptのみで動作します。npm、フレームワーク、バックエンド、外部CDNは不要です。現行版は初期データをHTML内部に埋め込んでいるため、ローカルでHTMLを直接開いても動作する設計です。
+初期データを fetch で取得するため、HTTPまたはHTTPSで配信してください。file:// での直接起動には対応していません。
 
-開発用にHTTPサーバーを使う場合は、リポジトリのルートで次を実行し、ブラウザで `http://localhost:8000/` を開きます（Python 3 がある場合）。
+開発用にHTTPサーバーを使う場合は、`timetable/` で次を実行し、ブラウザで `http://localhost:8000/` を開きます（Python 3 がある場合）。
 
 ```sh
 python -m http.server 8000
@@ -20,9 +20,12 @@ python -m http.server 8000
 
 ```text
 .
-├── index.html                         # v17のHTML本体（CSS・JS・初期データを内包）
+├── index.html                         # 画面構造
+├── style/style.css                          # 画面のスタイル
+├── script/app.js                             # タイムテーブルの処理
 ├── README.md                          # 本文：仕様・設計意図・運用・今後の課題
 ├── data/
+│   ├── data.json                      # 初期企画データと日英表記の例外
 │   └── programs-with-abbreviations.csv # 初期データと同一の13列CSV（299件）
 └── tests/
     ├── smoke.cjs                      # Node.jsで動く回帰テスト（模擬DOM）
@@ -30,7 +33,6 @@ python -m http.server 8000
         └── programs-legacy.csv        # 11列の旧形式互換性確認用CSV
 ```
 
-`index.html` は会話で最終確定した `timetable-labeled-navigator-v17.html` の同一バイトのコピーです。デザインや本体の動作を引き継ぎ時点で変更していません。
 
 ## 3. 設計思想と優先事項
 
@@ -136,18 +138,18 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 
 ### 初期データと読み込みの関係
 
-- 初期データは `index.html` の `<script id="initial-data" type="application/json">` に埋め込んだJSON配列。
-- CSV読み込みはブラウザ内のデータを更新するだけで、HTML/CSVファイル自身やリポジトリを書き換えない。再読み込みすると埋め込みデータに戻る。
-- 恒久的に初期データを変更する場合は、CSVと埋め込みJSONを一致させる必要がある（将来、ビルド自動化または外部CSV読み込みに変更する候補）。
+- 初期データは `data/data.json` の `programs` 配列。
+- CSV読み込みはブラウザ内のデータを更新するだけで、HTML/CSVファイル自身やリポジトリを書き換えない。再読み込みすると初期データに戻る。
+- 恒久的に初期データを変更する場合は、CSVとdata/data.jsonを一致させる必要がある（将来、ビルド自動化または外部CSV読み込みに変更する候補）。
 - 現行CSVは299件、組織30件。時間指定239件、終日49件、時刻未確定11件。開催区分001は82件、002は157件、003は11件、004は49件。開催日の情報はない。開催区分から日付を推測しないこと。
 
 ## 6. 実装の道案内
 
-すべて `index.html` 内。CSS、HTML、埋め込みJSON、JavaScriptの順。
+画面構造は `index.html`、スタイルは `style/style.css`、処理は `script/app.js`、初期データは `data/data.json` にある。
 
 | 関数・定数 | 役割 |
 |---|---|
-| initial-data / exception-data | 初期企画データと日英分離の既知例外 |
+| programs / exceptions | 初期企画データと日英分離の既知例外 |
 | ui, t, splitLanguage, local | UI文言、日英の選択・判定 |
 | indexTitles, title | 英語の原題が重複する際に日本語で区別する処理 |
 | keys, optionalKeys, parseCSV | CSVの解析・必須列・基本検証 |
@@ -178,7 +180,7 @@ College of Designの追加はv14で確定した。現在は分類・順序をCSV
 
 ### 日英併記
 
-`splitLanguage` は、既知の例外（埋め込み `exception-data`、現行63件）を優先し、スラッシュ、括弧、ダッシュ・改行等の区切りを文脈に応じて解析する。日本語と英語の混在を機械的翻訳する処理ではない。判定できない場合は原文表示。講演者名等に英語の元データがない場合も原文が残る。
+`splitLanguage` は、既知の例外（`data/data.json` の `exceptions`、現行63件）を優先し、スラッシュ、括弧、ダッシュ・改行等の区切りを文脈に応じて解析する。日本語と英語の混在を機械的翻訳する処理ではない。判定できない場合は原文表示。講演者名等に英語の元データがない場合も原文が残る。
 
 ## 7. 回帰テスト
 
@@ -188,7 +190,7 @@ Node.jsで次のコマンドを実行する。パッケージのインストー�
 node tests/smoke.cjs
 ```
 
-現行テストは、HTMLのスクリプトをNode.jsのVM＋模擬DOMで実行するテスト。299件の初期データ、CSVの11/13列形式互換性・略称検証、検索とクリア、言語切替、学部分類、時間帯集計、ミニマップ座標変換、空白時間圧縮、時間帯別カード幅、区分見出し、終日企画等を検証する。
+現行テストは、`script/app.js`をNode.jsのVM＋模擬DOMで実行するテスト。299件の初期データ、CSVの11/13列形式互換性・略称検証、検索とクリア、言語切替、学部分類、時間帯集計、ミニマップ座標変換、空白時間圧縮、時間帯別カード幅、区分見出し、終日企画等を検証する。
 
 **重要：実ブラウザでの描画・タッチ操作・アクセシビリティ確認を代替するものではない。** v17の会話上の検証はこの模擬DOMテスト中心。GitHub移行後にChrome/Safari等で次を確認すること。
 
@@ -229,18 +231,18 @@ node tests/smoke.cjs
 4. **検索・表示切替時の閲覧位置**：絞り込み後に組織や時間の選択が変わることがあり、視覚的安定性をさらに改善できる。
 5. **アクセシビリティ・実機確認**：短時間企画のタップ領域、ミニマップで30組織を表示する場合の略称の可読性、キーボード操作を確認。
 6. **アニメーション**：現状は簡易的な拡大・フェード。クリックした見出しや時間帯から連続的に変形する厳密な共有要素ズームではない。
-7. **データ更新の自動化**：元CSVと初期JSONの一貫性維持。HTML内部のCSS/JavaScriptをファイルに分離する場合も、単体HTMLで動作する版を保持できるとよい。
+7. **データ更新の自動化**：元CSVと初期JSONの一貫性維持。
 8. 参加者向けの「気になる企画の保存」や現在時刻表示は検討されたが未実装。現在時刻機能には正しい開催日が必要。
 
 ## 10. GitHubへの移行・公開時の注意
 
-初期の引き継ぎ先は**非公開リポジトリ**を推奨。CSV・index.htmlとも提供された実データ（講演者名等を含む）を収録しているため、一般公開やGitHub Pages有効化は、データ掲載・再配布の可否を確認してから行うこと。ライセンスは指定されていないため、引き継ぎ時に勝手に追加しない。
+初期の引き継ぎ先は**非公開リポジトリ**を推奨。CSV・data/data.jsonとも提供された実データ（講演者名等を含む）を収録しているため、一般公開やGitHub Pages有効化は、データ掲載・再配布の可否を確認してから行うこと。ライセンスは指定されていないため、引き継ぎ時に勝手に追加しない。
 
 新しいリポジトリに登録する場合は、GitHubで空のリポジトリを作成後、ZIPを展開して上記の各ファイルをアップロードする。Git CLIを利用する場合の例（新規の空リポジトリ）：
 
 ```sh
 git init -b main
-git add index.html README.md data/ tests/
+git add index.html style/style.css script/app.js README.md data/ tests/
 git commit -m "Import timetable v17 and regression tests"
 git remote add origin https://github.com/OWNER/REPOSITORY.git
 git push -u origin main
