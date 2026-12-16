@@ -23,7 +23,9 @@ python -m http.server 8000
 ├── index.html                         # 画面構造
 ├── style/style.css                          # 画面のスタイル
 ├── script/
-│   ├── app.js                         # 起動、操作、画面切り替え、ミニマップ
+│   ├── app.js                         # 起動、検索・CSV操作、再描画の統括
+│   ├── navigation.js                  # 表示切替、組織・時間帯の移動、位置復元
+│   ├── minimap.js                     # ミニマップの描画、ドラッグ、スクロール同期
 │   ├── state.js                       # 企画データ、絞り込み、表示モードと選択状態
 │   ├── timeline.js                    # 全体・学部別のレイアウトと描画
 │   ├── cards.js                       # 時間帯別表示、終日・時刻未確定企画
@@ -163,7 +165,9 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 
 `index.html` は `script/app.js` をモジュールとして読み込む。配信時は `script/` 全体を配置し、各JSファイルをJavaScriptのMIMEタイプで返す。ビルドは不要。起動時とCSV差し替え時は `parseCSV` で企画を、`replacePrograms` で組織略称を検証してから表示データを更新する。
 
-`state.js` はDOMに依存しない。検索語と開催区分は `app.js` が画面から取得して `filterPrograms` に渡す。表示モードと選択中の組織・時間帯は `selectView` で更新する。時間軸や組織一覧のクリック時には、描画側から `app.js` が渡した関数を呼び出す。
+`state.js` はDOMに依存しない。検索語と開催区分は `app.js` が画面から取得して `filterPrograms` に渡す。表示モードと選択中の組織・時間帯は `selectView` で更新する。時間軸や組織一覧のクリック時には、描画側から `navigation.js` の切り替え処理を呼び出す。
+
+`app.js` は再描画のたびにレイアウトを更新する。ナビゲーションとミニマップは `getLayout()` から最新の配置を取得する。表示切替時は `anchor` で開催区分と時刻を記録し、描画後に `restoreAnchor` で位置を復元する。ミニマップはスクロール、ポインター操作、キーボード操作に合わせて表示範囲と読み上げ用の値を更新する。
 
 | 関数・定数 | 役割 |
 |---|---|
