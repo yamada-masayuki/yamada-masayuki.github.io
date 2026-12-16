@@ -22,7 +22,12 @@ python -m http.server 8000
 .
 ├── index.html                         # 画面構造
 ├── style/style.css                          # 画面のスタイル
-├── script/app.js                             # タイムテーブルの処理
+├── script/
+│   ├── app.js                         # 起動、画面描画、操作と状態の管理
+│   ├── data.js                        # ファイル取得とCSV解析
+│   ├── i18n.js                        # 日英切り替え、実施場所、役職
+│   ├── organization.js                # 組織照合、表示順、略称
+│   └── schedule.js                    # 時刻、レーン配置、時間軸
 ├── README.md                          # 本文：仕様・設計意図・運用・今後の課題
 ├── data/
 │   ├── organizations.json             # 組織マスター（組織ID不要）
@@ -149,7 +154,9 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 
 ## 6. 実装の道案内
 
-画面構造は `index.html`、スタイルは `style/style.css`、処理は `script/app.js`、初期データは `data/programs.csv` にある。
+画面構造は `index.html`、スタイルは `style/style.css`、処理は `script/` 以下のES Modules、初期データは `data/programs.csv` にある。
+
+`index.html` は `script/app.js` をモジュールとして読み込む。配信時は `script/` 全体を配置し、各JSファイルをJavaScriptのMIMEタイプで返す。ビルドは不要。起動時とCSV差し替え時は `replacePrograms` でCSVと組織略称を検証してから表示データを更新する。
 
 | 関数・定数 | 役割 |
 |---|---|
@@ -191,13 +198,13 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 
 ## 7. 回帰テスト
 
-Node.jsで次のコマンドを実行する。パッケージのインストールは不要。
+`timetable/` で次のコマンドを実行する（Node.js 24で確認）。パッケージのインストールは不要。
 
 ```sh
 node tests/smoke.cjs
 ```
 
-現行テストは、`script/app.js`をNode.jsのVM＋模擬DOMで実行するテスト。299件の初期データ、CSVの11/13列形式互換性・略称検証、検索とクリア、言語切替、学部分類、時間帯集計、ミニマップ座標変換、空白時間圧縮、時間帯別カード幅、区分見出し、終日企画等を検証する。
+テストは模擬DOM上で実際のES Modulesを読み込む。Node.jsのVM Modulesが必要なため、テスト起動時に必要に応じて `--experimental-vm-modules` を自動指定する。実験的機能についての警告が出ることがある。299件の初期データ、CSVの11/13列形式互換性・略称検証、検索とクリア、言語切替、学部分類、時間帯集計、ミニマップ座標変換、空白時間圧縮、時間帯別カード幅、区分見出し、終日企画等を検証する。
 
 **重要：実ブラウザでの描画・タッチ操作・アクセシビリティ確認を代替するものではない。** v17の会話上の検証はこの模擬DOMテスト中心。GitHub移行後にChrome/Safari等で次を確認すること。
 
@@ -249,7 +256,7 @@ node tests/smoke.cjs
 
 ```sh
 git init -b main
-git add index.html style/style.css script/app.js README.md data/ tests/
+git add index.html style/style.css script/ README.md data/ tests/
 git commit -m "Import timetable v17 and regression tests"
 git remote add origin https://github.com/OWNER/REPOSITORY.git
 git push -u origin main
