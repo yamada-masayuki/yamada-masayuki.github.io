@@ -1,0 +1,300 @@
+﻿id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_visibility,title,organization
+001-48-1,11:00,12:00,zoomウェビナー,,,藤井　輝夫（東京大学総長）、為末　大（先端科学技術研究センター教授）、川越　至桜（情報学環/生産技術研究所教授）,講演者役職、職階,1:表示する,"境界を越える：挑戦・進路・研究――藤井総長×為末教授クロストーク/Crossing Boundaries: Challenges, Career Paths, and Research—A Cross-Talk Between President Fujii and Professor Tamesue",本部/Headquarters
+001-42-13,14:15,15:15,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/文系版 (Let’s talk with UTokyo students! / Liberal arts),キャンパスツアー事務局/Campus Tour Office
+001-42-15,17:00,18:00,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/文系版 (Let’s talk with UTokyo students! / Liberal arts),キャンパスツアー事務局/Campus Tour Office
+001-42-18,14:15,15:15,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/理系版　(Let’s talk with UTokyo students! / Science),キャンパスツアー事務局/Campus Tour Office
+001-42-20,17:00,18:00,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/理系版　(Let’s talk with UTokyo students! / Science),キャンパスツアー事務局/Campus Tour Office
+001-42-21,12:00,13:00,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/文系版 (Let’s talk with UTokyo students! / Liberal arts),キャンパスツアー事務局/Campus Tour Office
+001-42-22,12:00,13:00,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/理系版　(Let’s talk with UTokyo students! / Science),キャンパスツアー事務局/Campus Tour Office
+001-42-23,10:45,11:45,zoom,30,30,,,1:表示する,東大生と話そう！オンライン座談会/文理混合 (Let’s talk with UTokyo students! / Liberal arts and Science),キャンパスツアー事務局/Campus Tour Office
+001-42-24,15:30,16:30,zoom,30,30,,,1:表示する,東大生と話そう！オンライン座談会/文理混合 (Let’s talk with UTokyo students! / Liberal arts and Science),キャンパスツアー事務局/Campus Tour Office
+001-43-4,10:00,10:45,YouTube Live,,,,,1:表示する,本郷オンラインキャンパスツアー/Hongo Online Campus Tour,キャンパスツアー事務局/Campus Tour Office
+001-43-5,13:15,14:00,YouTube Live,,,,,1:表示する,本郷オンラインキャンパスツアー/Hongo Online Campus Tour,キャンパスツアー事務局/Campus Tour Office
+001-43-7,10:00,18:00,YouTube Live,,,,,1:表示する,8時間連続生放送！東大生ラジオ（UTokyo Radio ~Students talk about their campus life~）,キャンパスツアー事務局/Campus Tour Office
+001-50-7,13:00,14:00,zoom,70,50,法学部の学生と教員,,1:表示する,法学部グループ相談会/ Faculty of Law Group Consultation Session,法学部/Faculty of Law
+001-50-8,14:15,15:15,zoom,70,50,法学部の学生と教員,,1:表示する,法学部グループ相談会/ Faculty of Law Group Consultation Session,法学部/Faculty of Law
+001-50-9,15:40,16:40,zoom,40,30,法学部の学生と教員,,1:表示する,女子による女子のための法学部座談会/ Faculty of Law Roundtable Discussion for Female Students,法学部/Faculty of Law
+001-54-5,10:00,11:00,zoom,,,学科紹介：専修長・春名めぐみ教授、研究紹介：前田明里助教、篠原真純特任助教、益子萌莉助教、企画・実施：看護科学専修教員,,1:表示する,看護学って理系？文系？ーリケジョの力を活かす看護科学！ーIs Nursing an Art or a Science? — Advancing Nursing Science with the Power of Women in STEM!,医学部/Faculty of Medicine
+001-54-6,13:00,14:00,zoom,,,吉川雅英,,1:表示する,模擬講義/Mock Lecture,医学部/Faculty of Medicine
+001-57-13,11:00,11:45,zoom,,,小泉　秀樹,,1:表示する,都市工学を開く：時代的転換の時代の持続可能な都市デザインを考える/Opening Up Urban Engineering: Designing a City as Transformative Agent,工学部/Faculty of Engineering
+001-57-14,12:00,12:45,zoom,,,宮内　雄平,,1:表示する,"熱・光・物質のナノテクノロジー：未来のエネルギー変換技術への挑戦 / Nanotechnology of Heat, Light, and Matter: Challenging the Future of Energy Conversion",工学部/Faculty of Engineering
+001-57-15,15:00,15:45,zoom,,,今城　哉裕,,1:表示する,音響細胞工学への誘い〜細胞への超音波照射システムから再生医療まで〜/Invitation to Acoustic Cellular Engineering: From Ultrasound Stimulation Systems for Cells to Regenerative Medicine,工学部/Faculty of Engineering
+001-57-16,13:00,13:45,zoom,,,辻　健,,1:表示する,"環境・エネルギー・地球の未来をつくる工学（E&E）― E&Eコースの紹介と、地球内部の見えない世界を探り未利用資源・エネルギーを切り拓く研究 ― Engineering the Future of Environment & Energy (E&E): An Introduction to the E&E course, and Exploring the Earth's Interior to Utilize Untapped Energy and Resources",工学部/Faculty of Engineering
+001-57-17,11:00,11:45,YouTube,,,中尾　彰宏、石川　顕一、一木　隆範,,1:表示する,工学部模擬講義1「工学とは何かⅠ」/Demonstration Lecture 1 by UTokyo-Eng :What is Engineering ? Ⅰ,工学部/Faculty of Engineering
+001-57-18,13:00,13:45,YouTube,,,中谷　辰爾,,1:表示する,工学部模擬講義2「地上から空そして宇宙へ！ジェットとロケット推進のしくみ― 低速から極超音速まで、化学エネルギーが推進力に変わる話 ―」/Demonstration Lecture 2 by UTokyo-Eng : From Ground to Space: The Science of Jet and Rocket Propulsion - Converting Chemical Energy into Thrust,工学部/Faculty of Engineering
+001-57-19,14:00,14:45,YouTube,,,葛岡　英明、瑞穂　嵩人,,1:表示する,工学部模擬講義3「 人と機械をつなぐ：ヒューマンインタフェース入門」/Demonstration Lecture 3 by UTokyo-Eng : Bridging Humans and Machines: Introduction to Human Interface,工学部/Faculty of Engineering
+001-57-20,15:00,15:45,YouTube,,,藤田　香織,,1:表示する,工学部模擬講義4「歴史的木造建築の構造性能」/Demonstration Lecture 4 by UTokyo-Eng : Structural Performance of Historic Timber Architecture,工学部/Faculty of Engineering
+001-57-21,16:00,16:45,YouTube,,,伊藤　恵理,,1:表示する,工学部模擬講義5「空港から宇宙へ：未来の“航空宇宙モビリティ”をデザインする」/Demonstration Lecture 5 by UTokyo-Eng: From Airports to Space: Designing the Future of Aerospace Mobility,工学部/Faculty of Engineering
+001-57-22,14:00,14:45,zoom,,,稗方　和夫,,1:表示する,カーボンニュートラル社会への貢献をテーマに勉強と研究の違いを学ぶ/ Learn the difference between studying and research. How can we contribute to a carbon-neutral society?,工学部/Faculty of Engineering
+001-57-23,10:00,10:45,zoom,,,秋山　友香,,1:表示する,グローバルな工学部の世界を体験しよう！/Let’s experience the globalized world of engineering.,工学部/Faculty of Engineering
+001-123-1,10:00,10:05,YouTube,,,田近 英一先生,理学系研究科長・理学部長,1:表示する,理学部長挨拶/ Welcome Message from the Dean of Science,理学部/Faculty of Science
+001-123-2,10:05,11:05,YouTube,,,平地 健吾先生,教授,1:表示する,【数学】見えるのに作れない図形の数学 / Mathematics of Figures That Can Be Seen but Not Built,理学部/Faculty of Science
+001-123-3,11:15,12:15,YouTube,,,五十嵐 健夫先生,教授,1:表示する,【情報】創造的活動を支援するインタラクション / Interactive Techniques for Content Creation,理学部/Faculty of Science
+001-123-4,13:00,14:00,YouTube,,,勝又 勝郎先生,教授,1:表示する,【地惑物理】しょっぱい海の物理 / Physics of salty ocean,理学部/Faculty of Science
+001-123-5,14:10,15:10,YouTube,,,大栗 博毅先生,教授,1:表示する,【化学】自然に学び、化学の力で未来の薬を創り出す/ Learning from Nature: Creating Future Medicines through the Power of Chemistry,理学部/Faculty of Science
+001-123-6,15:20,16:20,YouTube,,,豊島 有先生,准教授,1:表示する,【生物情報】脳をまるごと理解する / Understanding the Whole Brain,理学部/Faculty of Science
+001-123-7,13:00,14:30,zoom,,,,,1:表示する,個別相談会(情報)/Individual Consultation,理学部/Faculty of Science
+001-123-8,10:00,11:30,zoom,,,,,1:表示する,個別相談会(物理)/Individual Consultation,理学部/Faculty of Science
+001-123-9,15:30,17:00,zoom,,,,,1:表示する,個別相談会(化学)/Individual Consultation,理学部/Faculty of Science
+001-123-10,13:00,14:30,zoom,,,,,1:表示する,個別相談会(生化・生物・生情)/Individual Consultation,理学部/Faculty of Science
+001-65-21,10:00,10:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会①　わたキャンフィールド科学編/Mini-Session 1: Our Campus Style,農学部/Faculty of Agriculture
+001-65-22,10:00,10:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会②　わたキャン動物生命システム科学編/Mini-Session 2: Our Campus Style,農学部/Faculty of Agriculture
+001-65-23,11:00,11:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会③　わたキャン森林環境資源科学編/Mini-Session 3: Our Campus Style,農学部/Faculty of Agriculture
+001-65-24,11:00,11:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会④　わたキャン獣医学編/Mini-Session 4: Our Campus Style,農学部/Faculty of Agriculture
+001-65-25,13:00,13:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会⑤　わたキャン生命化学・工学編/Mini-Session 5: Our Campus Style,農学部/Faculty of Agriculture
+001-65-26,13:00,13:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会⑥　わたキャン農業・資源経済学編/Mini-Session 6: Our Campus Style,農学部/Faculty of Agriculture
+001-65-27,14:00,14:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会⑦　わたキャン緑地環境学編/Mini-Session 7: Our Campus Style,農学部/Faculty of Agriculture
+001-65-28,14:00,14:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会⑧　わたキャン水圏生物科学編/Mini-Session 8: Our Campus Style,農学部/Faculty of Agriculture
+001-65-29,15:00,15:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会⑨　わたキャン木質構造科学編/Mini-Session 9: Our Campus Style,農学部/Faculty of Agriculture
+001-65-30,15:00,15:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会⑩　わたキャン森林生物科学編/Mini-Session 10: Our Campus Style,農学部/Faculty of Agriculture
+001-69-3,10:00,10:50,zoom,,,新谷元嗣教授と学部生,,1:表示する,経済学部生によるトークセッション ～学生生活と学びの面白さ、聞いてみよう～/Faculty of Economics Students’ Talk Session,経済学部/Faculty of Economics
+001-72-4,14:00,14:50,zoom,,,教養学科の教員と現役学生,,1:表示する,"教養学部後期課程・教養学科　進学相談・質問コーナー/College of Arts and Sciences Senior Division, Department of Humanities and Social Sciences, Advancement Consultation and Q&A Corner",教養学部/College of Arts and Sciences
+001-72-5,13:00,13:50,zoom,,,学際科学科の教員と現役学生,,1:表示する,"教養学部後期課程・学際科学科　進学相談・質問コーナー/College of Arts and Sciences Senior Division, Department of Interdisciplinary Sciences, Advancement Consultation and Q&A Corner",教養学部/College of Arts and Sciences
+001-72-6,11:00,11:50,zoom,,,統合自然科学科の教員と現役学生,,1:表示する,"教養学部後期課程・統合自然科学科　進学相談・質問コーナー/College of Arts and Sciences Senior Division, Department of Integrated Sciences, Advancement Consultation and Q&A Corner",教養学部/College of Arts and Sciences
+001-72-7,15:00,15:50,zoom,,,ALESS・ALESA・FLOW担当教員および学生,,1:表示する,"ALESS・ALESA・FLOW/教養に必要なアカデミック・スキルズ（教養学部前期課程） / ALESS, ALESA, FLOW / Academic Skills for Liberal Arts (College of Arts and Sciences, Junior Division)",教養学部/College of Arts and Sciences
+001-74-3,13:00,14:00,zoom,100,,河村 俊太郎　,准教授,1:表示する,図書館には図書が必要なのか／Do libraries need books?,教育学部/Faculty of Education
+001-77-13,11:00,11:30,zoom,5,4,薬学部学生,,1:表示する,◆個別相談会Individual Consultation,薬学部/Faculty of Pharmaceutical Sciences
+001-77-14,11:30,12:00,zoom,5,4,薬学部学生,,1:表示する,◆個別相談会Individual Consultation,薬学部/Faculty of Pharmaceutical Sciences
+001-77-15,12:00,12:30,zoom,5,4,薬学部学生,,1:表示する,◆個別相談会Individual Consultation,薬学部/Faculty of Pharmaceutical Sciences
+001-77-16,12:30,13:00,zoom,5,4,薬学部学生,,1:表示する,◆個別相談会Individual Consultation,薬学部/Faculty of Pharmaceutical Sciences
+001-77-17,13:00,13:30,zoom,5,4,薬学部学生,,1:表示する,◆個別相談会Individual Consultation,薬学部/Faculty of Pharmaceutical Sciences
+001-77-18,13:30,14:00,zoom,5,4,薬学部学生,,1:表示する,◆個別相談会Individual Consultation,薬学部/Faculty of Pharmaceutical Sciences
+001-78-5,10:00,10:45,zoom,,,河口　理紗,,1:表示する,遺伝子は不滅である ― DNAから読み解くヒトの病気と薬The genetic book of the dead: From DNA to Human Disease and Therapeutics,薬学部/Faculty of Pharmaceutical Sciences
+001-78-6,14:00,14:45,zoom,,,谷口　雄一,,1:表示する,生命を測るテクノロジーの最前線Frontiers of Technologies for Measuring Life,薬学部/Faculty of Pharmaceutical Sciences
+001-118-2,11:00,12:00,zoomウェビナー,490,480,,,2:表示しない,Special Information Session for UTokyo College of Design,UTokyo College of Design
+001-80-2,11:00,12:00,zoomウェビナー,,,御手洗 容子,教授,1:表示する,【模擬講義/Mock Lecture】ジェットエンジンに使われる耐熱材料/High-temperature materials used in jet engines,新領域創成科学研究科/Graduate School of Frontier Sciences
+001-80-3,14:00,15:00,zoomウェビナー,,,大石 勝隆,客員教授,1:表示する,【模擬講義/Mock Lecture】体内時計と健康,新領域創成科学研究科/Graduate School of Frontier Sciences
+001-122-1,14:00,15:00,zoom,,,黒嶋　敏,教授,1:表示する,"時を超えて過去から未来へ―東京大学史料編纂所の活動と新たな取組/Bridging the Past and the Future: Current Activities and New Initiatives of the Historiographical Institute, the University of Tokyo",史料編纂所/Historiographical Institute
+001-83-3,13:00,13:45,zoom,110,100,船水　章大　講師,,1:表示する,"模擬講義「AIは脳のように考えるのか？」 / Mock Lecture: ""Does AI think like a brain?""",定量生命科学研究所/Institute for Quantitative Biosciences
+001-89-1,13:00,14:00,zoom,,,浅岡陽一准教授,,1:表示する,宇宙と素粒子の謎に迫るハイパーカミオカンデ Hyper-Kamiokande : Probing the Mysteries of the Universe and Elementary Particles,宇宙線研究所/Institute for Cosmic Ray Research
+001-139-4,15:00,16:00,zoom,,,井形彬,,1:表示する,経済安全保障政策を巡る国際動向の最前線/Latest Developments in Economic Security Policy around the World,先端科学技術研究センター/Research Center for Advanced Science and Technology
+001-95-3,10:00,11:00,zoom,30,20,多田誠之郎　特任助教,,1:表示する,博物館教員による相談会/Consultation Meeting by Museum Researchers,総合研究博物館/University Museum
+001-119-1,10:00,11:00,zoom,280,280,一色大悟、太田絵里奈、荒木達雄、アクマタリエワ・ジャクシルク、田中あき、中井勇人（東京大学附属図書館アジア研究図書館上廣倫理財団寄付研究部門）,,1:表示する,U-PARL座談会「アジアへの扉」/ U-PARL Talk Session: Gateway to Asia,附属図書館/UTokyo Libraries
+001-99-7,12:30,13:35,zoom,35,25,FairWind,,1:表示する,数年後の時間割を考える/Designing My Timetable for Years to Come,学生支援課/Student Support Group
+001-99-8,15:25,16:30,zoom,35,25,FairWind,,1:表示する,数年後の時間割を考える/Designing My Timetable for Years to Come,学生支援課/Student Support Group
+001-98-11,16:50,18:00,zoomウェビナー,,,FairWind,,1:表示する,そのとき私はこう悩んだ/My struggles aiming for UTokyo,学生支援課/Student Support Group
+001-98-12,10:00,11:05,zoomウェビナー,,,FairWind,,1:表示する,【Vlog】東大生の4年間に密着してみた/[Vlog] 4 Years as a UTokyo Student,学生支援課/Student Support Group
+001-98-13,13:55,15:05,zoomウェビナー,,,FairWind,,1:表示する,激論！東大のリアルを目撃せよ/Heated Debate: Witness the Reality of UTokyo,学生支援課/Student Support Group
+001-98-14,11:25,12:15,zoomウェビナー,,,FairWind,,1:表示する,東大生だけど、質問ある？/Do You Have Any Questions to UTokyo Students?,学生支援課/Student Support Group
+001-98-15,10:00,18:00,zoom,,,FairWind,,1:表示する,東大生と個別相談！/Talk One-on-One with UTokyo Students!,学生支援課/Student Support Group
+001-100-2,14:00,17:00,zoom,,,,,1:表示する,バリアフリー個別相談/One-on-One Consultation,バリアフリー推進オフィス/Office for Disability Equity
+001-115-3,11:00,12:00,zoom,,,,,1:表示する,障害のある先輩学生に聞いてみよう！/Panel Discussion with Students with Disabilities,バリアフリー推進オフィス/Office for Disability Equity
+001-126-3,10:00,11:00,zoom,,,吉田直紀(理学系教授・企画実施者),,1:表示する,東大でスタートアップ！  Start up from Todai,スタートアップ支援/Startup Support
+001-131-2,10:00,11:00,zoom,290,280,,,1:表示する,東大女子のリアルトークLife at UTokyo: Voices from Women Students and Alumnae,東大女子同窓・さつき会×東大本部/Alumnae Association of UTokyo (Satsuki-kai) × UTokyo Headquarters
+002-42-12,12:00,13:00,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/文系版 (Let’s talk with UTokyo students! / Liberal arts),キャンパスツアー事務局/Campus Tour Office
+002-42-13,14:15,15:15,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/文系版 (Let’s talk with UTokyo students! / Liberal arts),キャンパスツアー事務局/Campus Tour Office
+002-42-15,17:00,18:00,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/文系版 (Let’s talk with UTokyo students! / Liberal arts),キャンパスツアー事務局/Campus Tour Office
+002-42-17,12:00,13:00,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/理系版　(Let’s talk with UTokyo students! / Science),キャンパスツアー事務局/Campus Tour Office
+002-42-18,14:15,15:15,zoom,20,20,,,1:表示する,東大生と話そう！オンライン座談会/理系版　(Let’s talk with UTokyo students! / Science),キャンパスツアー事務局/Campus Tour Office
+002-42-20,17:00,18:00,zoom,15,15,,,1:表示する,東大生と話そう！オンライン座談会/理系版　(Let’s talk with UTokyo students! / Science),キャンパスツアー事務局/Campus Tour Office
+002-42-21,10:45,11:45,zoom,30,30,,,1:表示する,東大生と話そう！オンライン座談会/文理混合 (Let’s talk with UTokyo students! / Liberal arts and Science),キャンパスツアー事務局/Campus Tour Office
+002-42-22,15:30,16:30,zoom,30,30,,,1:表示する,東大生と話そう！オンライン座談会/文理混合 (Let’s talk with UTokyo students! / Liberal arts and Science),キャンパスツアー事務局/Campus Tour Office
+002-43-4,10:00,10:45,YouTube Live,,,,,1:表示する,本郷オンラインキャンパスツアー/Hongo Online Campus Tour,キャンパスツアー事務局/Campus Tour Office
+002-43-5,13:15,14:00,YouTube Live,,,,,1:表示する,本郷オンラインキャンパスツアー/Hongo Online Campus Tour,キャンパスツアー事務局/Campus Tour Office
+002-43-7,10:00,18:00,YouTube Live,,,,,1:表示する,8時間連続生放送！東大生ラジオ（UTokyo Radio ~Students talk about their campus life~）,キャンパスツアー事務局/Campus Tour Office
+002-50-3,14:00,16:00,zoom,180,100,「法教育ゼミ」の法学部生・法科大学院生,,1:表示する,法学部生・法科大学院生による高校生向け授業/ Class for High School Students by Undergraduate and Graduate Law Students,法学部/Faculty of Law
+002-54-8,10:00,11:00,zoom,,,笠井清登,,1:表示する,10代から考えるこころの健康Adolescent mental health,医学部/Faculty of Medicine
+002-54-9,13:00,14:00,zoom,,,水島昇,,1:表示する,基礎医学模擬講義/Basic Medicine Mock Lecture,医学部/Faculty of Medicine
+002-56-19,10:00,11:30,zoom,200,,工学部広報室学生スタッフ,,1:表示する,工学部学生だんわ室/Student Lounge,工学部/Faculty of Engineering
+002-56-20,13:30,15:00,zoom,200,,工学部広報室学生スタッフ,,1:表示する,工学部学生だんわ室/Student Lounge,工学部/Faculty of Engineering
+002-57-15,14:00,14:45,zoom,,,伊藤　剛仁,,1:表示する,プラズマ材料工学入門～未来を拓くプラズマだからできるものづくり～/ Introduction to Plasma Materials Engineering: Manufacturing Made Possible by Plasma for the Future,工学部/Faculty of Engineering
+002-57-17,11:00,11:45,zoom,,,Horacio Cabral,,1:表示する,世界が集う東京大学工学部・工学研究科：学生が語るグローバルな学びの現場/ Worlds Gather at the University of Tokyo Engineering: Students Share Their Experiences in a Global Learning Environment,工学部/Faculty of Engineering
+002-57-18,11:00,11:45,YouTube,,,小熊　久美子、川原　圭博、齊藤　英治,,1:表示する,工学部模擬講義6「工学とは何かⅡ」/Demonstration Lecture 6 by UTokyo-Eng : What is Engineering ? Ⅱ,工学部/Faculty of Engineering
+002-57-19,13:00,13:45,YouTube,,,松浦　宏行,,1:表示する,工学部模擬講義7「サステナブル社会に貢献する新たな鉄づくりへの挑戦」/Demonstration Lecture 7 by UTokyo-Eng : Challenging a new steel production route to innovate for a sustainable future,工学部/Faculty of Engineering
+002-57-20,14:00,14:45,YouTube,,,鈴木　勉,,1:表示する,工学部模擬講義8「生命の暗号を読み解く ― RNA修飾が決める健康と病気」/Demonstration Lecture 8 by UTokyo-Eng : Decoding the Code of Life: How RNA Modifications Shape Health and Disease,工学部/Faculty of Engineering
+002-57-21,15:00,15:45,YouTube,,,藤井　秀樹,,1:表示する,工学部模擬講義9「社会のシミュレーション：より良い社会の設計にむけて」/Demonstration Lecture 9 by UTokyo-Eng : Simulating Society: Designing a Better Future,工学部/Faculty of Engineering
+002-57-22,12:00,12:45,zoom,,,木崎　通,,1:表示する,フィジカルAIの時代における精密加工：母性原理への挑戦 / Precision Machining in the Era of Physical AI: Challenging the Copying Principle,工学部/Faculty of Engineering
+002-57-23,16:00,16:45,YouTube,,,牧野　泰才,,1:表示する,工学部模擬講義10「超音波でさわる・動かす ― 空中触覚がひらく新しいインタフェース」/Demonstration Lecture 10 by UTokyo-Eng : Touching and Manipulating with Ultrasound: New Possibilities for Mid-Air Haptic Interfaces,工学部/Faculty of Engineering
+002-57-24,13:00,13:45,zoom,,,二瓶　美里,,1:表示する,ウェルビーイングエンジニアリング/Well-being Engineering,工学部/Faculty of Engineering
+002-59-56,10:00,10:50,zoom,50,,文学部教員,,1:表示する,オンライン研究室訪問　インド哲学仏教学研究室   Virtual Lab Tour,文学部/Faculty of Letters
+002-59-57,10:00,10:50,zoom,290,,文学部教員,,1:表示する,オンライン研究室訪問　宗教学宗教史学研究室　Virtual Lab Tour,文学部/Faculty of Letters
+002-59-58,10:00,10:50,zoom,30,,文学部教員,,1:表示する,オンライン研究室訪問　イスラム学研究室    Virtual Lab Tour,文学部/Faculty of Letters
+002-59-59,10:00,10:50,zoom,50,,文学部教員,,1:表示する,オンライン研究室訪問　西洋史学研究室   Virtual Lab Tour,文学部/Faculty of Letters
+002-59-60,10:00,10:50,zoom,50,,文学部教員,,1:表示する,オンライン研究室訪問　美術史学研究室  Virtual Lab Tour,文学部/Faculty of Letters
+002-59-61,10:00,10:50,zoom,100,,文学部教員,,1:表示する,オンライン研究室訪問　言語学研究室   Virtual Lab Tour,文学部/Faculty of Letters
+002-59-62,10:00,10:50,zoom,100,,文学部教員,,1:表示する,オンライン研究室訪問　国語研究室   Virtual Lab Tour,文学部/Faculty of Letters
+002-59-63,10:00,10:50,zoom,100,,文学部教員,,1:表示する,オンライン研究室訪問    国文学研究室   Virtual Lab Tour,文学部/Faculty of Letters
+002-59-64,10:00,10:50,zoom,30,,文学部教員,,1:表示する,オンライン研究室訪問　中国語中国文学研究室　Virtual Lab Tour,文学部/Faculty of Letters
+002-59-65,10:00,10:50,zoom,50,,文学部教員,,1:表示する,オンライン研究室訪問　インド語インド文学研究室  Virtual Lab Tour,文学部/Faculty of Letters
+002-59-66,10:00,10:50,zoom,50,,文学部教員,,1:表示する,オンライン研究室訪問　現代文芸論研究室　Virtual Lab Tour,文学部/Faculty of Letters
+002-59-67,10:00,10:50,zoom,50,,文学部教員,,1:表示する,オンライン研究室訪問　社会学研究室　Virtual Lab Tour,文学部/Faculty of Letters
+002-59-68,12:00,12:50,zoom,30,,文学部教員,,1:表示する,オンライン研究室訪問　倫理学研究室　Virtual Lab Tour,文学部/Faculty of Letters
+002-59-69,12:00,12:50,zoom,50,,文学部教員,,1:表示する,オンライン研究室訪問　考古学研究室   Virtual Lab Tour,文学部/Faculty of Letters
+002-59-70,12:00,12:50,zoom,40,,文学部教員,,1:表示する,オンライン研究室訪問　西洋古典学研究室  Virtual Lab Tour,文学部/Faculty of Letters
+002-59-71,14:00,14:50,zoom,80,,文学部教員,,1:表示する,オンライン研究室訪問　哲学研究室   Virtual Lab Tour,文学部/Faculty of Letters
+002-59-72,14:00,14:50,zoom,100,,文学部教員,,1:表示する,オンライン研究室訪問　中国思想文化学研究室   Virtual Lab Tour,文学部/Faculty of Letters
+002-59-73,14:00,14:50,zoom,100,,文学部教員,,1:表示する,オンライン研究室訪問　美学芸術学研究室　Virtual Lab Tour,文学部/Faculty of Letters
+002-59-74,14:00,14:50,zoom,30,,文学部教員,,1:表示する,オンライン研究室訪問　日本史学研究室　Virtual Lab Tour,文学部/Faculty of Letters
+002-59-75,14:00,14:50,zoom,20,,文学部教員,,1:表示する,オンライン研究室訪問　東洋史学研究室　Virtual Lab Tour,文学部/Faculty of Letters
+002-59-76,14:00,14:50,zoom,50,,文学部教員,,1:表示する,オンライン研究室訪問　英語英米文学研究室   Virtual Lab Tour,文学部/Faculty of Letters
+002-59-77,14:00,14:50,zoom,20,,文学部教員,,1:表示する,オンライン研究室訪問　ドイツ語ドイツ文学    Virtual Lab Tour,文学部/Faculty of Letters
+002-59-78,14:00,14:50,zoom,30,,文学部教員,,1:表示する,オンライン研究室訪問　スラヴ語スラヴ文学研究室    Virtual Lab Tour,文学部/Faculty of Letters
+002-59-79,14:00,14:50,zoom,30,,文学部教員,,1:表示する,オンライン研究室訪問　イタリア語イタリア文学   Virtual Lab Tour,文学部/Faculty of Letters
+002-59-80,14:00,14:50,zoom,50,,文学部教員,,1:表示する,オンライン研究室訪問　心理学研究室　Virtual Lab Tour,文学部/Faculty of Letters
+002-59-81,14:00,14:50,zoom,50,,文学部教員,,1:表示する,オンライン研究室訪問　社会心理学研究室  Virtual Lab Tour,文学部/Faculty of Letters
+002-60-8,11:00,11:45,zoomウェビナー,,,高橋 典幸  教授  (日本史学研究室  ),,2:表示しない,模擬講義「大仏再建からみる鎌倉時代」Mock lecture  The Great Buddha's Reconstruction and Medieval Japan,文学部/Faculty of Letters
+002-60-9,13:00,13:45,zoomウェビナー,,,冨澤 かな 准教授（宗教学宗教史学研究室 ）,,1:表示する,模擬講義「進むか巡るか？――宗教と時間を考える」　　Mock lecture　Linear or Cyclical? Reflections on Religion and Time,文学部/Faculty of Letters
+002-60-10,15:00,15:45,zoomウェビナー,,,鈴木 敦命 准教授（心理学研究室 ）,,1:表示する,模擬講義 顔の印象はどこから来るのか～実験心理学からのアプローチ Mock lecture Where Do Face Impressions Come From? An Experimental Psychology Approach,文学部/Faculty of Letters
+002-62-9,10:00,10:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_数学科/Consultation Corner for Junior and Senior High School Girls_Mathematics,理学部/Faculty of Science
+002-62-11,10:00,10:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_情報科学科/Consultation Corner for Junior and Senior High School Girls_Information Science,理学部/Faculty of Science
+002-62-12,10:00,10:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_物理学科/Consultation Corner for Junior and Senior High School Girls_Physics,理学部/Faculty of Science
+002-62-13,10:00,10:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_天文学科/Consultation Corner for Junior and Senior High School Girls_Astronomy,理学部/Faculty of Science
+002-62-14,10:00,10:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_化学科/Consultation Corner for Junior and Senior High School Girls_Chemistry,理学部/Faculty of Science
+002-62-15,10:00,10:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物学科/Consultation Corner for Junior and Senior High School Girls_Biological Sciences,理学部/Faculty of Science
+002-62-16,10:00,10:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_地球惑星物理学科・地球惑星環境学科/Consultation Corner for Junior and Senior High School Girls_Earth and Planetary Physics & Earth and Planetary Environmental Science,理学部/Faculty of Science
+002-62-17,10:00,10:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物化学科・生物情報科学科/Consultation Corner for Junior and Senior High School Girls_Biophysics and Biochemistry & Bioinformatics and Systems Biology,理学部/Faculty of Science
+002-62-18,10:00,10:15,zoom,2,2,,,1:表示する,女子中高生のための相談コーナー_学科決め相談コーナー/Consultation Corner for Junior and Senior High School Girls_Major Selection Advising Corner,理学部/Faculty of Science
+002-62-19,10:15,10:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_数学科/Consultation Corner for Junior and Senior High School Girls_Mathematics,理学部/Faculty of Science
+002-62-20,10:15,10:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_情報科学科/Consultation Corner for Junior and Senior High School Girls_Information Science,理学部/Faculty of Science
+002-62-21,10:15,10:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_物理学科/Consultation Corner for Junior and Senior High School Girls_Physics,理学部/Faculty of Science
+002-62-22,10:15,10:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_天文学科/Consultation Corner for Junior and Senior High School Girls_Astronomy,理学部/Faculty of Science
+002-62-23,10:15,10:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_化学科/Consultation Corner for Junior and Senior High School Girls_Chemistry,理学部/Faculty of Science
+002-62-24,10:15,10:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物学科/Consultation Corner for Junior and Senior High School Girls_Biological Sciences,理学部/Faculty of Science
+002-62-25,10:15,10:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_地球惑星物理学科・地球惑星環境学科/Consultation Corner for Junior and Senior High School Girls_Earth and Planetary Physics & Earth and Planetary Environmental Science,理学部/Faculty of Science
+002-62-26,10:15,10:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物化学科・生物情報科学科/Consultation Corner for Junior and Senior High School Girls_Biophysics and Biochemistry & Bioinformatics and Systems Biology,理学部/Faculty of Science
+002-62-27,10:15,10:30,zoom,2,2,,,1:表示する,女子中高生のための相談コーナー_学科決め相談コーナー/Consultation Corner for Junior and Senior High School Girls_Major Selection Advising Corner,理学部/Faculty of Science
+002-62-28,10:30,10:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_数学科/Consultation Corner for Junior and Senior High School Girls_Mathematics,理学部/Faculty of Science
+002-62-29,10:30,10:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_情報科学科/Consultation Corner for Junior and Senior High School Girls_Information Science,理学部/Faculty of Science
+002-62-30,10:30,10:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_物理学科/Consultation Corner for Junior and Senior High School Girls_Physics,理学部/Faculty of Science
+002-62-31,10:30,10:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_天文学科/Consultation Corner for Junior and Senior High School Girls_Astronomy,理学部/Faculty of Science
+002-62-32,10:30,10:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_化学科/Consultation Corner for Junior and Senior High School Girls_Chemistry,理学部/Faculty of Science
+002-62-33,10:30,10:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物学科/Consultation Corner for Junior and Senior High School Girls_Biological Sciences,理学部/Faculty of Science
+002-62-34,10:30,10:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_地球惑星物理学科・地球惑星環境学科/Consultation Corner for Junior and Senior High School Girls_Earth and Planetary Physics & Earth and Planetary Environmental Science,理学部/Faculty of Science
+002-62-35,10:30,10:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物化学科・生物情報科学科/Consultation Corner for Junior and Senior High School Girls_Biophysics and Biochemistry & Bioinformatics and Systems Biology,理学部/Faculty of Science
+002-62-36,10:30,10:45,zoom,2,2,,,1:表示する,女子中高生のための相談コーナー_学科決め相談コーナー/Consultation Corner for Junior and Senior High School Girls_Major Selection Advising Corner,理学部/Faculty of Science
+002-62-37,10:45,11:00,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_数学科/Consultation Corner for Junior and Senior High School Girls_Mathematics,理学部/Faculty of Science
+002-62-38,10:45,11:00,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_情報科学科/Consultation Corner for Junior and Senior High School Girls_Information Science,理学部/Faculty of Science
+002-62-39,10:45,11:00,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_物理学科/Consultation Corner for Junior and Senior High School Girls_Physics,理学部/Faculty of Science
+002-62-40,10:45,11:00,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_天文学科/Consultation Corner for Junior and Senior High School Girls_Astronomy,理学部/Faculty of Science
+002-62-41,10:45,11:00,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_化学科/Consultation Corner for Junior and Senior High School Girls_Chemistry,理学部/Faculty of Science
+002-62-42,10:45,11:00,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物学科/Consultation Corner for Junior and Senior High School Girls_Biological Sciences,理学部/Faculty of Science
+002-62-43,10:45,11:00,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_地球惑星物理学科・地球惑星環境学科/Consultation Corner for Junior and Senior High School Girls_Earth and Planetary Physics & Earth and Planetary Environmental Science,理学部/Faculty of Science
+002-62-44,10:45,11:00,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物化学科・生物情報科学科/Consultation Corner for Junior and Senior High School Girls_Biophysics and Biochemistry & Bioinformatics and Systems Biology,理学部/Faculty of Science
+002-62-45,10:45,11:00,zoom,2,2,,,1:表示する,女子中高生のための相談コーナー_学科決め相談コーナー/Consultation Corner for Junior and Senior High School Girls_Major Selection Advising Corner,理学部/Faculty of Science
+002-62-46,11:00,11:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_数学科/Consultation Corner for Junior and Senior High School Girls_Mathematics,理学部/Faculty of Science
+002-62-47,11:00,11:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_情報科学科/Consultation Corner for Junior and Senior High School Girls_Information Science,理学部/Faculty of Science
+002-62-48,11:00,11:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_物理学科/Consultation Corner for Junior and Senior High School Girls_Physics,理学部/Faculty of Science
+002-62-49,11:00,11:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_天文学科/Consultation Corner for Junior and Senior High School Girls_Astronomy,理学部/Faculty of Science
+002-62-50,11:00,11:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_化学科/Consultation Corner for Junior and Senior High School Girls_Chemistry,理学部/Faculty of Science
+002-62-51,11:00,11:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物学科/Consultation Corner for Junior and Senior High School Girls_Biological Sciences,理学部/Faculty of Science
+002-62-52,11:00,11:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_地球惑星物理学科・地球惑星環境学科/Consultation Corner for Junior and Senior High School Girls_Earth and Planetary Physics & Earth and Planetary Environmental Science,理学部/Faculty of Science
+002-62-53,11:00,11:15,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物化学科・生物情報科学科/Consultation Corner for Junior and Senior High School Girls_Biophysics and Biochemistry & Bioinformatics and Systems Biology,理学部/Faculty of Science
+002-62-54,11:00,11:15,zoom,2,2,,,1:表示する,女子中高生のための相談コーナー_学科決め相談コーナー/Consultation Corner for Junior and Senior High School Girls_Major Selection Advising Corner,理学部/Faculty of Science
+002-62-55,11:15,11:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_数学科/Consultation Corner for Junior and Senior High School Girls_Mathematics,理学部/Faculty of Science
+002-62-56,11:15,11:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_情報科学科/Consultation Corner for Junior and Senior High School Girls_Information Science,理学部/Faculty of Science
+002-62-57,11:15,11:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_物理学科/Consultation Corner for Junior and Senior High School Girls_Physics,理学部/Faculty of Science
+002-62-58,11:15,11:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_天文学科/Consultation Corner for Junior and Senior High School Girls_Astronomy,理学部/Faculty of Science
+002-62-59,11:15,11:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_化学科/Consultation Corner for Junior and Senior High School Girls_Chemistry,理学部/Faculty of Science
+002-62-60,11:15,11:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物学科/Consultation Corner for Junior and Senior High School Girls_Biological Sciences,理学部/Faculty of Science
+002-62-61,11:15,11:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_地球惑星物理学科・地球惑星環境学科/Consultation Corner for Junior and Senior High School Girls_Earth and Planetary Physics & Earth and Planetary Environmental Science,理学部/Faculty of Science
+002-62-62,11:15,11:30,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物化学科・生物情報科学科/Consultation Corner for Junior and Senior High School Girls_Biophysics and Biochemistry & Bioinformatics and Systems Biology,理学部/Faculty of Science
+002-62-63,11:15,11:30,zoom,2,2,,,1:表示する,女子中高生のための相談コーナー_学科決め相談コーナー/Consultation Corner for Junior and Senior High School Girls_Major Selection Advising Corner,理学部/Faculty of Science
+002-62-64,11:30,11:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_数学科/Consultation Corner for Junior and Senior High School Girls_Mathematics,理学部/Faculty of Science
+002-62-65,11:30,11:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_情報科学科/Consultation Corner for Junior and Senior High School Girls_Information Science,理学部/Faculty of Science
+002-62-66,11:30,11:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_物理学科/Consultation Corner for Junior and Senior High School Girls_Physics,理学部/Faculty of Science
+002-62-67,11:30,11:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_天文学科/Consultation Corner for Junior and Senior High School Girls_Astronomy,理学部/Faculty of Science
+002-62-68,11:30,11:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_化学科/Consultation Corner for Junior and Senior High School Girls_Chemistry,理学部/Faculty of Science
+002-62-69,11:30,11:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物学科/Consultation Corner for Junior and Senior High School Girls_Biological Sciences,理学部/Faculty of Science
+002-62-70,11:30,11:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_地球惑星物理学科・地球惑星環境学科/Consultation Corner for Junior and Senior High School Girls_Earth and Planetary Physics & Earth and Planetary Environmental Science,理学部/Faculty of Science
+002-62-71,11:30,11:45,zoom,1,1,,,1:表示する,女子中高生のための相談コーナー_生物化学科・生物情報科学科/Consultation Corner for Junior and Senior High School Girls_Biophysics and Biochemistry & Bioinformatics and Systems Biology,理学部/Faculty of Science
+002-62-72,11:30,11:45,zoom,2,2,,,1:表示する,女子中高生のための相談コーナー_学科決め相談コーナー/Consultation Corner for Junior and Senior High School Girls_Major Selection Advising Corner,理学部/Faculty of Science
+002-63-14,15:00,16:00,zoom,,,,,2:表示しない,バーチャルCERNツアー/Virtual CERN tour,理学部/Faculty of Science
+002-63-15,16:00,17:00,zoom,,,,,2:表示しない,RIビームの製造工場を見てみよう/Welcome to the RI beam factory,理学部/Faculty of Science
+002-123-1,10:00,10:05,YouTube,,,高前田 伸也先生,教授,1:表示する,理学部オープンキャンパス実行委員長挨拶/ Message from the Chair of the Faculty of Science Open Campus Organizing Committee,理学部/Faculty of Science
+002-123-2,10:05,11:05,YouTube,,,松本 達矢先生,助教,1:表示する,【天文】爆発天体現象-宇宙を彩る花火大会- / Cosmic Explisions — A Fireworks Show in the Universe —,理学部/Faculty of Science
+002-123-3,11:15,12:15,zoom,,,相川 清隆先生、川口 喬吾先生、林 将光先生、小西 邦昭先生,相川 清隆准教授、川口 喬吾准教授、林 将光教授 、小西 邦昭准教授 ,1:表示する,【物理】オンライン研究室見学 / Virtual Lab tour,理学部/Faculty of Science
+002-123-4,13:00,14:00,YouTube,,,宇野 正起先生,准教授,1:表示する,【地惑環境】地球の中をよく観察して地震を理解し，二酸化炭素を固定する / Observing the Earth’s Interior through Geology: Understanding Earthquakes and Storing CO₂ in Rocks,理学部/Faculty of Science
+002-123-5,14:10,15:10,YouTube,,,柳 至先生,准教授,1:表示する,【生物化学】ナノポアを用いた単分子計測技術 / Nanopore technology as a tool to elucidate single biomolecules,理学部/Faculty of Science
+002-123-6,15:20,16:20,YouTube,,,大谷 美沙都先生,教授,1:表示する,【生物】通水細胞が語る陸上植物の進化の物語 / The Story of Land Plant Evolution Revealed by Wate-Conducting Cells,理学部/Faculty of Science
+002-123-7,10:00,11:30,zoom,,,,,1:表示する,個別相談会(数学)/Individual Consultation,理学部/Faculty of Science
+002-123-8,13:30,15:30,zoom,,,,,1:表示する,個別相談会(天文)/Individual Consultation【終了時間を延長】,理学部/Faculty of Science
+002-123-9,14:30,16:00,zoom,,,,,1:表示する,個別相談会(地惑物理・地惑環境)/Individual Consultation,理学部/Faculty of Science
+002-65-17,13:00,13:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会⑪　わたキャン生物・環境工学編/Mini-Session 11: Our Campus Style,農学部/Faculty of Agriculture
+002-65-18,13:00,13:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会⑫　わたキャン生物素材化学編/Mini-Session 12: Our Campus Style,農学部/Faculty of Agriculture
+002-65-19,14:00,14:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会⑬　わたキャン国際開発農学編/Mini-Session 13: Our Campus Style,農学部/Faculty of Agriculture
+002-65-20,14:00,14:45,zoom,200,,農学部　現役学生,,1:表示する,ミニ説明会⑭　わたキャン農業生物学編/Mini-Session 14: Our Campus Style,農学部/Faculty of Agriculture
+002-66-5,10:30,12:00,zoomウェビナー,,,ダイバーシティ推進室,,1:表示する,農学部　講演/Faculty of Agriculture Lecture,農学部/Faculty of Agriculture
+002-66-6,15:00,16:00,zoomウェビナー,,,One Earth Guardians育成機構,,1:表示する,農学部　講演/Faculty of Agriculture Lecture,農学部/Faculty of Agriculture
+002-69-4,10:00,10:50,zoomウェビナー,,,松井　彰彦　教授,,1:表示する,経済学部　模擬講義/Faculty of Economics Mock Lecture,経済学部/Faculty of Economics
+002-69-5,11:10,12:00,zoomウェビナー,,,岩本　康志　教授,,1:表示する,経済学部　模擬講義/Faculty of Economics Mock Lecture,経済学部/Faculty of Economics
+002-72-11,14:00,14:50,zoom,,,浜田 華練 准教授,,1:表示する,"「「地域」の中の「言語」、「地域」を超える「言語」― コーカサスの言語と写本文化」 / ""Languages in and beyond the Region: Languages and Manuscript Cultures in the Caucasus""",教養学部/College of Arts and Sciences
+002-72-12,13:00,13:50,zoom,,,香田 啓貴 准教授,,1:表示する,"「ヒトを人たらしめる要因とは何か？言語や文化を生み出す霊長類進化の道筋」 / ""What factors make us human? The evolutionary path of primates that gave rise to language and culture""",教養学部/College of Arts and Sciences
+002-72-13,15:00,15:50,zoom,,,受田 宏之 教授,,1:表示する,"「ラテンアメリカはなぜうまくいかないのか、ラテンアメリカになぜひかれるのか。制度と自由の相克について考える」 / ""Why Latin America Struggles—and Why It Attracts Us: Reflections on the Tension between Institutions and Freedom""",教養学部/College of Arts and Sciences
+002-72-14,11:00,11:50,zoom,,,江守 正多 教授,,1:表示する,"「気候変動と社会：気候変動問題をどう見るか」/ ""Climate Change and Society: How should we understand climate change?""",教養学部/College of Arts and Sciences
+002-74-5,13:00,14:00,zoom,50,,,,1:表示する,在学生への質問コーナー（第一部）／Q&A Corner for Current Students,教育学部/Faculty of Education
+002-74-6,14:30,15:30,zoom,50,,,,1:表示する,在学生への質問コーナー（第二部）／Q&A Corner for Current Students,教育学部/Faculty of Education
+002-118-2,14:00,15:00,zoomウェビナー,490,480,,,2:表示しない,Special Information Session for UTokyo College of Design,UTokyo College of Design
+002-80-3,11:00,12:00,zoomウェビナー,,, 平林 紳一郎,准教授,1:表示する,【模擬講義/Mock Lecture】日本の海からエネルギーを～海洋再生可能エネルギー開発～ / Harvesting Energy from the Ocean: Ocean Renewable Energy Development,新領域創成科学研究科/Graduate School of Frontier Sciences
+002-80-4,14:00,15:00,zoomウェビナー,,, 小林 亮太,准教授,1:表示する,【模擬講義/Mock Lecture】AIと脳シミュレーション：知能の科学を探る / AI and Brain Simulation: Exploring the Science of Intelligence,新領域創成科学研究科/Graduate School of Frontier Sciences
+002-139-1,15:00,16:00,zoom,,,井形彬・Maya Sobchuk,,1:表示する,偽情報・影響力工作を巡る国際動向の最前線/Latest Developments in Disinformation and Influence Operations around the World,先端科学技術研究センター/Research Center for Advanced Science and Technology
+002-93-2,14:00,16:00,zoomウェビナー,490,,,,1:表示する,IRCN高校生向けオンライン講義 ～Meet The Young Scientists! ～東京都教育委員会共催,ニューロインテリジェンス国際研究機構/International Research Center for Neurointelligence
+002-99-6,11:30,12:35,zoom,35,25,FairWind,,1:表示する,数年後の時間割を考える/Designing My Timetable for Years to Come,学生支援課/Student Support Group
+002-99-7,16:55,18:00,zoom,35,25,FairWind,,1:表示する,数年後の時間割を考える/Designing My Timetable for Years to Come,学生支援課/Student Support Group
+002-98-10,12:55,14:05,zoomウェビナー,,,FairWind,,1:表示する,そのとき私はこう悩んだ/My Struggles Aiming for UTokyo,学生支援課/Student Support Group
+002-98-11,15:30,16:35,zoomウェビナー,,,FairWind,,1:表示する,【Vlog】東大生の4年間に密着してみた/[Vlog] 4 Years as a UTokyo Student,学生支援課/Student Support Group
+002-98-12,10:00,11:10,zoomウェビナー,,,FairWind,,1:表示する,激論！東大のリアルを目撃せよ/Heated Debate: Witness the Reality of UTokyo,学生支援課/Student Support Group
+002-98-13,14:25,15:15,zoomウェビナー,,,FairWind,,1:表示する,東大生だけど、質問ある？/Do You Have Any Questions to UTokyo Students?,学生支援課/Student Support Group
+002-98-14,10:00,18:00,zoom,,,FairWind,,1:表示する,東大生と個別相談！/Talk One-on-One with UTokyo Students!,学生支援課/Student Support Group
+002-100-2,10:00,12:00,zoom,,,,,1:表示する,バリアフリー個別相談/One-on-One Consultation,バリアフリー推進オフィス/Office for Disability Equity
+002-105-2,13:00,14:00,zoom,,,FLY Program推進委員会 、FLY Program推進事務局 、FLY Program運営事務局、 FLY Program修了生,,1:表示する,【入学直後参加プログラム】FLY Programのご案内 【Participation Program immediately after admission】Information on FLY Program(Freshers' Leave Year Program),社会連携推進課体験活動推進チーム/Hands-on Activities Support Team
+002-131-2,10:00,11:00,zoom,290,280,,,1:表示する,東大女子のリアルトークLife at UTokyo: Voices from Women Students and Alumnae,東大女子同窓・さつき会×東大本部/Alumnae Association of UTokyo (Satsuki-kai) × UTokyo Headquarters
+003-41-14,00:00,00:00,YouTube,,,,,1:表示する,法学部説明会/Information Session - Faculty of Law,本部/Headquarters
+003-41-15,00:00,00:00,YouTube,,,,,1:表示する,医学部説明会/Information Session - Faculty of Medicine,本部/Headquarters
+003-41-16,00:00,00:00,YouTube,,,,,1:表示する,工学部説明会/Information Session - Faculty of Engineering,本部/Headquarters
+003-41-17,00:00,00:00,YouTube,,,,,1:表示する,文学部説明会/Information Session - Faculty of Letters,本部/Headquarters
+003-41-18,00:00,00:00,YouTube,,,,,1:表示する,理学部説明会/Information Session - Faculty of Science,本部/Headquarters
+003-41-19,00:00,00:00,YouTube,,,,,1:表示する,農学部説明会/Information Session - Faculty of Agriculture,本部/Headquarters
+003-41-20,00:00,00:00,YouTube,,,,,1:表示する,経済学部説明会/Information Session - Faculty of Economics,本部/Headquarters
+003-41-21,00:00,00:00,YouTube,,,,,1:表示する,教養学部説明会/Information Session - College of Arts and Sciences,本部/Headquarters
+003-41-22,00:00,00:00,YouTube,,,,,1:表示する,教育学部説明会/Information Session - Faculty of Education,本部/Headquarters
+003-41-23,00:00,00:00,YouTube,,,,,1:表示する,薬学部説明会/Information Session - Faculty of Pharmaceutical Sciences,本部/Headquarters
+003-41-13,00:00,00:00,YouTube,,,,,1:表示する,大学説明会/UTokyo Information Session,本部/Headquarters
+004-48-2,00:00,23:59,YouTube,,,,,1:表示する,先輩学生からのメッセージ動画/Messages from Upperclassmen,本部/Headquarters
+004-43-2,00:00,23:59,webサイト,,,,,1:表示する,東大生への質問コーナー/Q&A with the University of Tokyo Students,キャンパスツアー事務局/Campus Tour Office
+004-51-10,00:00,23:59,YouTube,,,川島　享祐　准教授,,1:表示する,模擬授業「刑事手続って何だ？――刑事ドラマの見方が変わる？高校生向け刑事訴訟法入門」/ Mock Lecture: What Is Criminal Procedure? — An Introduction for High School Students,法学部/Faculty of Law
+004-51-11,00:00,23:59,YouTube,,,梅川　健　教授,,1:表示する,模擬授業「第二次トランプ政権と民主主義の動揺」/ Mock Lecture: The Second Trump Administration and Democratic Instability,法学部/Faculty of Law
+004-51-12,00:00,23:59,YouTube,,,法学部の教員,,1:表示する,法学部教員からのメッセージ/ Messages from Professors of Faculty of Law,法学部/Faculty of Law
+004-51-13,00:00,23:59,webサイト,,,,,1:表示する,法学部案内2026/ Faculty of Law Guidance 2026,法学部/Faculty of Law
+004-51-14,00:00,23:59,YouTube,,,神吉　知郁子　教授,,1:表示する,リアルゼミ配信「労働法・最新判例研究ゼミ」/ Real Seminar Streaming: Labor Law – Recent Case Law Studies,法学部/Faculty of Law
+004-51-15,00:00,23:59,YouTube,,,李　昊　准教授,,1:表示する,リアルゼミ配信「現代中国政治演習」/Real Seminar Streaming: Contemporary Chinese Politics,法学部/Faculty of Law
+004-51-16,00:00,23:59,YouTube,,,巽　智彦　准教授,,1:表示する,リアルゼミ配信「EUのデジタル法政策」/ Real Seminar Streaming: EU Digital Law and Policy,法学部/Faculty of Law
+004-51-17,00:00,23:59,YouTube,,,福元　健太郎　教授,,1:表示する,リアルゼミ配信「政治分析方法論：ベイズ統計」/Real Seminar Streaming: Political Analysis Methods – Bayesian Statistics,法学部/Faculty of Law
+004-54-2,00:00,23:59,YouTube,,,村上 慶子,,1:表示する,模擬講義：社会疫学入門 / Mock Lecture: Introduction to Social Epidemiology,医学部/Faculty of Medicine
+004-54-3,00:00,23:59,YouTube,,,篠崎智大,,1:表示する,模擬講義（録画）/Mock Lecture (On-demand),医学部/Faculty of Medicine
+004-130-1,00:00,23:59,YouTube,,,緒方徹,,1:表示する,身体の回復から社会復帰を支える医学の広がりThe Role of Medicine in Supporting Recovery and Reintegration into Society,医学部/Faculty of Medicine
+004-129-1,00:00,23:59,YouTube,,,Le Duc Anh,,1:表示する,電子はナノ世界でどう動くのか――半導体デバイスと量子力学の話/ How Electrons Move in the Nanoworld: Quantum Mechanics and Semiconductor Devices,工学部/Faculty of Engineering
+004-129-2,00:00,23:59,YouTube,,,成末　義哲,,1:表示する,情報×物理で進化するAI時代の無線技術/ Wireless Technologies for the AI Era through the Fusion of Information and Physics,工学部/Faculty of Engineering
+004-129-3,00:00,23:59,YouTube,,,古澤　明、中村　泰信,,1:表示する,次世代技術「量子コンピューター」の最前線に触れてみよう！/Discover the Frontier of Quantum Computing!,工学部/Faculty of Engineering
+004-129-4,00:00,23:59,YouTube,,,長井　超慧,,1:表示する,センス・モデリング：五感をクリエイトする3次元形状モデリング/ Sense modeling: 3D shape modeling to create the five senses,工学部/Faculty of Engineering
+004-123-1,00:00,23:59,YouTube,,,高橋 卓弥先生,特任研究員,1:表示する,宇宙と重力の謎に挑む-理論物理学の最前線- / Exploring the Mysteries of the Universe and Gravity: The Frontiers of Theoretical Physics,理学部/Faculty of Science
+004-123-2,00:00,23:59,YouTube,,,度會 大貴先生,特任研究員,1:表示する,"時空を聴く、宇宙を知るー重力波でたどる宇宙論ー / Listening to Spacetime, Exploring the Universe—Cosmology with Gravitational Waves—",理学部/Faculty of Science
+004-123-3,00:00,23:59,YouTube,,,,助教,1:表示する,木曽観測所シュミット望遠鏡とトモエゴゼンを見てみよう！/ Let’s take a look at the 105cm Schmidt telescope and Tomo-e Gozen Camera!,理学部/Faculty of Science
+004-66-7,00:00,23:59,YouTube,,,富安　博隆　准教授（獣医学専攻）,,1:表示する,模擬授業①/Mock Lecture (On-demand) 1,農学部/Faculty of Agriculture
+004-66-8,00:00,23:59,YouTube,,,葛山　智久　教授（応用生命工学専攻）,,1:表示する,模擬授業②/Mock Lecture (On-demand) 2,農学部/Faculty of Agriculture
+004-66-9,00:00,23:59,YouTube,,,熊谷　朝臣　教授（森林科学専攻）,,1:表示する,模擬授業③/Mock Lecture (On-demand) 3,農学部/Faculty of Agriculture
+004-124-1,00:00,23:59,YouTube,,,ALESS/ALESAプログラム担当の教員,,1:表示する,ALESS/ALESAプログラム紹介 / ALESS/ALESA Program Introduction,教養学部/College of Arts and Sciences
+004-124-2,00:00,23:59,YouTube,,,寺田寅彦教養学部長,,1:表示する,教養学部長挨拶 / Message from the Dean of the College of Arts and Sciences,教養学部/College of Arts and Sciences
+004-124-3,00:00,23:59,YouTube,,,辻雄研究科長,,1:表示する,数理科学研究科長挨拶・数理科学研究科紹介 / Message from the Dean of the Graduate School of Mathematical Sciences,教養学部/College of Arts and Sciences
+004-124-4,00:00,23:59,YouTube,,,教養学科長、学際科学科、統合自然科学科長と学生,,1:表示する,"教養学部後期課程3学科紹介 / Introduction to the Three Departments of the Senior Division, College of Arts and Sciences",教養学部/College of Arts and Sciences
+004-124-5,00:00,23:59,YouTube,,,東京大学キャンパスツアー事務局,,1:表示する,駒場Ｉキャンパスツアー / Online Tour of Komaba I Campus,教養学部/College of Arts and Sciences
+004-124-6,00:00,23:59,YouTube,,,東京大学教養教育高度化機構 Educational Transformation部門（EX部門）,,1:表示する,初年次ゼミナール（文科・理科）授業紹介 / Introduction to First-year Seminar for Natural Sciences Students / Humanities and Social Sciences Students,教養学部/College of Arts and Sciences
+004-125-4,00:00,23:59,YouTube,,,東京大学地震研究所2025年度一般公開学生実験チーム,,1:表示する,地震研究所一般公開2025 バネとブロックを用いた地震模擬実験　ERI open house 2025: Earthquake Experiment with Springs and Blocks,地震研究所/Earthquake Research Institute
+004-125-5,00:00,23:59,YouTube,,,東京大学地震研究所2024年度一般公開学生実験チーム,,1:表示する,地震研究所一般公開2024 光ファイバーによる震動観測実験 2　ERI open house 2024: Ground Motion Observation Experiment using Fiber Optic Cables (Part 2),地震研究所/Earthquake Research Institute
+004-125-6,00:00,23:59,YouTube,,,東京大学地震研究所2023年度一般公開学生実験チーム,,1:表示する,地震研究所一般公開2023 光ファイバーによる震動観測実験　ERI open house 2023: Ground Motion Observation Experiment using Fiber Optic Cables (Part 1),地震研究所/Earthquake Research Institute
+004-125-7,00:00,23:59,YouTube,,,東京大学地震研究所2023年度一般公開学生実験チーム,,1:表示する,地震研究所一般公開2023 火山噴火を模した反力測定実験　ERI open house 2023: Single-Force Measurement Experiment for Simulated Volcanic Eruption,地震研究所/Earthquake Research Institute
+004-125-8,00:00,23:59,YouTube,,,東京大学地震研究所2021年度一般公開学生実験チーム,,1:表示する,地震研究所一般公開2021 火山噴火模擬実験　ERI open house 2021: Simulated Volcanic Eruption Experiment,地震研究所/Earthquake Research Institute
+004-134-7,00:00,23:59,YouTube,,,,,1:表示する,"東京大学史料編纂所のあゆみ/The Chronicle of the Historiographical Institute, the University of Tokyo",史料編纂所/Historiographical Institute
+004-140-1,00:00,23:59,YouTube,,,森　晶子,,1:表示する,多主体で共創する探究・STEAM教育の可能性と発展に向けて,先端科学技術研究センター/Research Center for Advanced Science and Technology
+004-108-3,00:00,23:59,YouTube,,,藤垣裕子理事・副学長、服部恵典助教、高橋和久特任教授（いずれも2025年11月当時）,,1:表示する,東大の推薦入試って何？学校推薦型選抜オンデマンド説明会 What is UTokyo's Entrance Examination by School Recommendation? : On-Demand Information Session,高大接続研究開発センター/Center for Research and Development on Transition from Secondary to Higher Education
+004-113-5,00:00,23:59,YouTube,,,ジア・リウ (Jia Liu) Kavli IPMU 准教授/ CD3 所長Ask A Scientist Special Issue: The Nobel Prize in Physics 2024 explained by Kavli IPMU Center for Data-Driven Discovery Director Jia Liu,,1:表示する,"はてな宇宙 特別企画「Kavli IPMU データ駆動型探究センター ディレクター ジア・リウが解説する2024年ノーベル物理学賞」Kavli IPMU Center for Data-Driven Discovery (CD3) Director and  Associate Professor Jia Liu explains the significance behind the 2024 Nobel Prize in Physics, which was awarded to the foundational discoveries and inventions that enable machine learning with artificial neural networks.",カブリ数物連携宇宙研究機構/Kavli Institute for the Physics and Mathematics of the Universe
+004-113-6,00:00,23:59,YouTube,,,横山広美 Kavli IPMU 教授,,1:表示する,理系進学に自信を持つコツ｜横山広美（Kavli IPMU）Unlock Your Potential: Becoming the Science Student You Want to Be / Hiromi Yokoyama (Kavli IPMU),カブリ数物連携宇宙研究機構/Kavli Institute for the Physics and Mathematics of the Universe
+004-113-7,00:00,23:59,YouTube,,,村山斉 Kavli IPMU 教授,,1:表示する,すばる望遠鏡の超広視野多天体分光器 PFS 本格始動The Prime Focus Spectrograph Could Rewrite our Understanding of the Universe,カブリ数物連携宇宙研究機構/Kavli Institute for the Physics and Mathematics of the Universe
+004-135-8,00:00,23:59,機構HP,,,,,1:表示する,Kavli IPMU ものしり新聞Kavli IPMU Monoshiri Shimbun,カブリ数物連携宇宙研究機構/Kavli Institute for the Physics and Mathematics of the Universe
+004-137-1,00:00,23:59,YouTube,,,市岡元気先生、川崎昭如教授、尾下特任講師,,1:表示する,東大研究者に聞く10の質問 & 先生の研究を教えて！/ 10 Questions for UTokyo Researchers: Share Your Research with Us!,未来ビジョン研究センター/Institute for Future Initiatives
+004-96-3,00:00,23:59,YouTube,,,,,1:表示する,展示解説/Virtual Museum Tour,総合研究博物館/University Museum
+004-120-4,00:00,23:59,YouTube,,,,,1:表示する,ようこそ総合図書館へTake a journey through the General Library,附属図書館/UTokyo Libraries
+004-120-5,00:00,23:59,YouTube,,,,,1:表示する,U-PARLイベントプレイバック / U-PARL Event Playback: Limited-Time Streaming,附属図書館/UTokyo Libraries
+004-115-4,00:00,23:59,YouTube,,,中津　真美　特任講師（バリアフリー推進オフィス）,,1:表示する,「バリアフリー推進オフィスとは」/「Introduction to the Office for Disability Equity」,バリアフリー推進オフィス/Office for Disability Equity
+004-115-5,00:00,23:59,YouTube,,,,,1:表示する,「多様な学び方を見てみよう！」/「Explore Diverse Learning and Accessibility Support at UTokyo 」,バリアフリー推進オフィス/Office for Disability Equity
+004-115-6,00:00,23:59,YouTube,,,,,1:表示する,「サクッと聞く！障害のある学生のQ＆A」/Q&A with Students with Disabilities,バリアフリー推進オフィス/Office for Disability Equity
+004-132-1,00:00,23:59,YouTube,,,,,1:表示する,東大女子のキャンパスライフCampus Life of UTokyo Women,東大女子同窓・さつき会×東大本部/Alumnae Association of UTokyo (Satsuki-kai) × UTokyo Headquarters
