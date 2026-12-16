@@ -11,7 +11,7 @@ function splitLanguage(value){const s=String(value||'').trim();if(Object.hasOwn(
  // Conservative fallback for future CSVs: explicit dash, line break or whitespace followed by an English phrase.
  for(const m of s.matchAll(/(?:[―—–]\s*|[\r\n]+|\s+)(?=[A-Z])/g)){const a=s.slice(0,m.index).trim(),b=s.slice(m.index+m[0].length).trim();if(jp(a)&&!jp(b)&&/[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(b))return [a,b];}return [s,s];}
 const local=s=>splitLanguage(s)[lang==='ja'?0:1];
-const prefix=r=>r.id.split('-')[0], org=r=>r.organization||t('untitled'), orgLabel=s=>local(s), min=s=>{const [h,m]=s.split(':').map(Number);return h*60+m;},clock=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const prefix=r=>r.id.split('-')[0], org=r=>organizationFor(r.organization||'')?.canonical||r.organization||t('untitled'), orgLabel=s=>organizationFor(s)?.name[lang]||local(s), min=s=>{const [h,m]=s.split(':').map(Number);return h*60+m;},clock=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 const kind=r=>r.start==='00:00'&&r.end==='23:59'?'allDay':min(r.end)<=min(r.start)?'unknown':'timed';
 const locNames={'zoom':'Zoom','zoomウェビナー':'Zoom Webinar','webサイト':'Website','機構HP':'Institute website'};const locLabel=s=>lang==='en'?(locNames[s]||s):s;
 const cls=s=>({'zoom':'zoom','zoomウェビナー':'webinar','YouTube':'youtube','YouTube Live':'live'}[s]||'other');
@@ -22,8 +22,39 @@ function platformLabel(location,extra=''){
  label.append(el('span','platform-text',locLabel(location)));
  return label;
 }
-const faculties=['法学部','医学部','工学部','文学部','理学部','農学部','経済学部','教養学部','教育学部','薬学部','UTokyo College of Design'];
-function orgOrder(a,b){let i=faculties.indexOf(splitLanguage(a)[0]),j=faculties.indexOf(splitLanguage(b)[0]);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b,'ja');}
+const normalizeOrg = value => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+let organizations = new Map();
+
+function buildOrganizations(records) {
+  const index = new Map();
+  for (const {name, shortName, category, order} of records) {
+    if (!['faculty', 'other'].includes(category) || !Number.isFinite(order) ||
+        !['ja', 'en'].every(key => typeof name?.[key] === 'string' && name[key].trim() &&
+          typeof shortName?.[key] === 'string' && shortName[key].trim() &&
+          Array.from(shortName[key]).length <= 3 && !/[\r\n\t]/.test(shortName[key]))) {
+      throw Error('Invalid organization: ' + JSON.stringify(name));
+    }
+    const canonical = name.ja === name.en ? name.ja : name.ja + '/' + name.en;
+    const record = {name, shortName, category, order, canonical};
+    for (const alias of [canonical, name.ja, name.en]) {
+      const key = normalizeOrg(alias);
+      if (index.has(key) && index.get(key) !== record) throw Error('Duplicate organization: ' + alias);
+      index.set(key, record);
+    }
+  }
+  return index;
+}
+
+function organizationFor(value) {
+  return organizations.get(normalizeOrg(value)) ??
+    organizations.get(normalizeOrg(splitLanguage(value)[0]));
+}
+const isFaculty = name => organizationFor(name)?.category === 'faculty';
+function orgOrder(a,b) {
+  const left = organizationFor(a), right = organizationFor(b);
+  return Number(isFaculty(b)) - Number(isFaculty(a)) ||
+    (left?.order ?? Infinity) - (right?.order ?? Infinity) || a.localeCompare(b,'ja');
+}
 const order=(a,b)=>min(a.start)-min(b.start)||min(a.end)-min(b.end)||a.id.localeCompare(b.id,'ja',{numeric:true});
 const role=r=>r.role_visibility.startsWith('2')?'':r.speaker_role;
 const roles={'教授':'Professor','准教授':'Associate Professor','客員教授':'Visiting Professor','助教':'Assistant Professor','特任研究員':'Project Researcher','理学系研究科長・理学部長':'Dean of the Graduate School / Faculty of Science','講演者役職、職階':'講演者役職、職階'};
@@ -48,7 +79,7 @@ const uniq=xs=>[...new Set(xs)];
 function options(id,values,label,chosen,formatter=v=>v){const s=$(id);s.replaceChildren(new Option(label,''),...values.map(v=>new Option(formatter(v),v)));s.value=values.includes(chosen)?chosen:'';}
 function filters(reset=false){const ps=uniq(data.map(prefix)).sort();options('prefix',ps,t('allPrefix'),reset?ps[0]:$('prefix').value,v=>t('prefix')+' '+v);}
 function updateUI(){document.documentElement.lang=lang;document.title=t('brand');document.querySelectorAll('[data-i]').forEach(n=>n.textContent=t(n.dataset.i));$('ja').setAttribute('aria-pressed',lang==='ja');$('en').setAttribute('aria-pressed',lang==='en');$('prefix').setAttribute('aria-label',t('prefix'));$('query').placeholder=t('placeholder');$('query').setAttribute('aria-label',t('search'));$('clearSearch').setAttribute('aria-label',t('clearSearch'));$('clearSearch').title=t('clearSearch');$('clearFilter').setAttribute('aria-label',t('clearFilter'));$('clearFilter').title=t('clearFilter');$('notice').className='note'+(noticeType==='error'?' error':'');$('notice').textContent=noticeType?t(noticeType)+noticeText:'';map.setAttribute('aria-label',t('minimap')+' · '+t('dragHint'));document.querySelector('.modes').setAttribute('aria-label',t('view'));}
-function getRows(){const q=$('query').value.normalize('NFKC').toLowerCase().trim(),p=$('prefix').value;return data.filter(r=>(!p||prefix(r)===p)&&q.split(/\s+/).every(w=>[r.title,r.id,r.location,locLabel(r.location),org(r),shortOrgFor(org(r),'ja'),shortOrgFor(org(r),'en'),r.speaker,role(r)].join(' ').normalize('NFKC').toLowerCase().includes(w))).sort(order);}
+function getRows(){const q=$('query').value.normalize('NFKC').toLowerCase().trim(),p=$('prefix').value;return data.filter(r=>(!p||prefix(r)===p)&&q.split(/\s+/).every(w=>[r.title,r.id,r.location,locLabel(r.location),r.organization,org(r),shortOrgFor(org(r),'ja'),shortOrgFor(org(r),'en'),r.speaker,role(r)].join(' ').normalize('NFKC').toLowerCase().includes(w))).sort(order);}
 function btn(label,fn,klass='',aria=''){const b=el('button',klass,label);b.type='button';b.onclick=fn;if(aria)b.setAttribute('aria-label',aria);return b;}
 function icon(){const span=el('span','expandicon','⤢');span.setAttribute('aria-hidden','true');return span;}
 function groupName(p){return t('prefix')+' '+p;}
@@ -139,7 +170,7 @@ function renderNav(){const nav=$('navigation');nav.replaceChildren();nav.classNa
  const values=mode==='org'?names:hours,selected=mode==='org'?selectedOrg:selectedHour,idx=values.indexOf(selected),go=v=>mode==='org'?navigateToOrg(v):switchMode('hour',{hour:v});
  nav.append(arrow(-1,()=>go(values[idx-1]),idx<=0));const chips=el('div','chips '+(mode==='hour'?'hourchips':''));for(const v of values){const b=btn(mode==='org'?orgLabel(v):clock(v),()=>go(v));b.setAttribute('aria-pressed',String(selected===v));if(selected===v)b.dataset.current='1';chips.append(b);}nav.append(chips,arrow(1,()=>go(values[idx+1]),idx<0||idx>=values.length-1));
  if(mode==='org')nav.append(btn(t('orgList')+' ▾',openOrgDialog,'navall'));requestAnimationFrame(()=>{const cur=chips.querySelector('[data-current]');if(cur)chips.scrollLeft=cur.offsetLeft-chips.offsetLeft-(chips.clientWidth-cur.clientWidth)/2;});}
-function openOrgDialog(){const wrap=$('orgChoices');wrap.replaceChildren();for(const [category,subset] of [[t('faculties'),names.filter(n=>faculties.includes(splitLanguage(n)[0]))],[t('otherOrg'),names.filter(n=>!faculties.includes(splitLanguage(n)[0]))]]){if(!subset.length)continue;wrap.append(el('h3','orggroup',category));const grid=el('div','org-choice-grid');for(const name of subset){const b=btn('',()=>{$('orgDialog').close();navigateToOrg(name);});b.append(el('span','',orgLabel(name)),el('small','',baseRows.filter(r=>org(r)===name).length+t('count')));b.setAttribute('aria-pressed',String(mode==='org'&&selectedOrg===name));grid.append(b);}wrap.append(grid);}if(!names.length)wrap.append(el('p','empty',t('empty')));$('orgDialog').showModal();}
+function openOrgDialog(){const wrap=$('orgChoices');wrap.replaceChildren();for(const [category,subset] of [[t('faculties'),names.filter(n=>isFaculty(n))],[t('otherOrg'),names.filter(n=>!isFaculty(n))]]){if(!subset.length)continue;wrap.append(el('h3','orggroup',category));const grid=el('div','org-choice-grid');for(const name of subset){const b=btn('',()=>{$('orgDialog').close();navigateToOrg(name);});b.append(el('span','',orgLabel(name)),el('small','',baseRows.filter(r=>org(r)===name).length+t('count')));b.setAttribute('aria-pressed',String(mode==='org'&&selectedOrg===name));grid.append(b);}wrap.append(grid);}if(!names.length)wrap.append(el('p','empty',t('empty')));$('orgDialog').showModal();}
 function activeSheet(){const sheets=[...content.querySelectorAll('.sheet')],top=viewport.getBoundingClientRect().top;if(!sheets.length)return null;return sheets.find(s=>s.getBoundingClientRect().bottom>top+25)||sheets.at(-1);}
 function anchor(){const s=activeSheet();if(!s||!layout)return null;const rail=s.querySelector('.rail');return {group:s.dataset.group,minute:layout.axes.get(s.dataset.group).minuteAt(Math.max(0,viewport.getBoundingClientRect().top-rail.getBoundingClientRect().top))};}
 function restoreAnchor(a){if(!a||!layout)return;const s=[...content.querySelectorAll('.sheet')].find(x=>x.dataset.group===a.group)||content.querySelector('.sheet');if(!s)return;const rail=s.querySelector('.rail');const off=rail.getBoundingClientRect().top-viewport.getBoundingClientRect().top+viewport.scrollTop;const sheetTop=s.getBoundingClientRect().top-viewport.getBoundingClientRect().top+viewport.scrollTop;viewport.scrollTop=Math.max(0,a.minute===layout.start?sheetTop:off+layout.axes.get(s.dataset.group).position(a.minute));}
@@ -186,7 +217,6 @@ function switchMode(next,{org:targetOrg,hour,group}={}){const prior=mode,a=ancho
 }
 // Organization navigation bar: readable 1–3 character aliases replace miniature events.
 // Keep columns proportional except where a minimum label width is required.
-const SHORT_ORG_NAMES={"法学部":["法","Law"],"医学部":["医","Med"],"工学部":["工","Eng"],"文学部":["文","Lit"],"理学部":["理","Sci"],"農学部":["農","Agr"],"経済学部":["経","Eco"],"教養学部":["教養","CAS"],"教育学部":["教育","Edu"],"薬学部":["薬","Pha"],"UTokyo College of Design":["デザ","CoD"],"カブリ数物連携宇宙研究機構":["数物","IPM"],"キャンパスツアー事務局":["ツア","CTO"],"スタートアップ支援":["起業","SU"],"ニューロインテリジェンス国際研究機構":["脳研","IRC"],"バリアフリー推進オフィス":["バリ","ODE"],"先端科学技術研究センター":["先端","RST"],"史料編纂所":["史料","HIS"],"地震研究所":["地震","ERI"],"学生支援課":["学支","SSG"],"宇宙線研究所":["宇宙","ICR"],"定量生命科学研究所":["定量","IQB"],"新領域創成科学研究科":["新領","FS"],"未来ビジョン研究センター":["未来","IFI"],"本部":["本部","HQ"],"東大女子同窓・さつき会×東大本部":["女子","SAT"],"社会連携推進課体験活動推進チーム":["体験","HAT"],"総合研究博物館":["博物","UM"],"附属図書館":["図書","Lib"],"高大接続研究開発センター":["高大","TSE"]};
 // CSV overrides are organization-wide, independent of the search or group.
 // A blank is allowed; one nonblank abbreviation anywhere is sufficient.
 // Validate conflicts rather than silently choosing an arbitrary abbreviation.
@@ -209,7 +239,7 @@ function buildOrgShortIndex(rows){
 }
 function shortOrgFor(name,language){
  const i=language==='ja'?0:1,[ja,en]=splitLanguage(name);
- return orgShortIndex.get(name)?.[i]||SHORT_ORG_NAMES[ja]?.[i]||Array.from(language==='ja'?ja:en).slice(0,3).join('');
+ return orgShortIndex.get(organizationFor(name)?.canonical ?? name)?.[i]||organizationFor(name)?.shortName[language]||Array.from(language==='ja'?ja:en).slice(0,3).join('');
 }
 function shortOrg(name){return shortOrgFor(name,lang);}
 // Piecewise mapping preserves the correspondence between the label strip and
@@ -262,9 +292,14 @@ async function initialize() {
   document.body.inert = true;
   $('notice').textContent = '読み込み中…';
   try {
-    const response = await fetch('data/data.json');
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    const payload = await response.json();
+    const [payload, master] = await Promise.all(
+      ['data/data.json', 'data/organizations.json'].map(async path => {
+        const response = await fetch(path);
+        if (!response.ok) throw Error(path + ' HTTP ' + response.status);
+        return response.json();
+      })
+    );
+    organizations = buildOrganizations(master);
     if (!Array.isArray(payload.programs) || !payload.exceptions) throw new Error('Invalid timetable data');
     data = payload.programs;
     exceptions = payload.exceptions;
@@ -289,5 +324,5 @@ async function initialize() {
 }
 initialize().catch(error => {
   console.error(error);
-  $('notice').textContent = '初期データを読み込めません。HTTPサーバー経由で開き、data/data.json を確認してください。';
+  $('notice').textContent = '初期データを読み込めません。HTTPサーバー経由で開き、data/data.json と data/organizations.json を確認してください。';
 });
