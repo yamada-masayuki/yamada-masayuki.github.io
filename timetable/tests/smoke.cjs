@@ -1,6 +1,10 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const root=path.resolve(__dirname,'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+assert(html.includes('<link rel="stylesheet" href="style/style.css">'));
+assert(html.includes('<script src="script/app.js"></script>'));
+const css=fs.readFileSync(path.join(root,'style/style.css'),'utf8');
+const source=fs.readFileSync(path.join(root,'script/app.js'),'utf8');
 class Node {
  constructor(tag='div',id=''){this.tagName=tag;this.id=id;this.children=[];this.dataset={};this.attributes={};this.className='';this.hidden=false;this.scrollLeft=0;this.scrollTop=0;this.clientWidth=id==='minimap'?380:id==='viewport'?390:100;this.clientHeight=id==='minimap'?30:700;this.style={setProperty(k,v){this[k]=v}};this.val='';this.classList={add:x=>this.className+=' '+x,remove:x=>this.className=this.className.split(' ').filter(c=>c!==x).join(' '),toggle:(x,b)=>b?this.classList.add(x):this.classList.remove(x)};}
  get value(){return this.val} set value(v){this.val=String(v)}
@@ -17,11 +21,17 @@ class Node {
  getContext(){return new Proxy({},{get:(t,k)=>k==='measureText'?(s)=>({width:[...s].length*9}):()=>{},set:()=>true})}
 }
 const nodes={};for(const m of html.matchAll(/id="([^"]+)"/g))nodes[m[1]]=new Node('div',m[1]);
-for(const id of ['initial-data','exception-data'])nodes[id].textContent=html.match(new RegExp('<script id="'+id+'" type="application/json">([\\s\\S]*?)</script>'))[1];
+
 nodes.mapCanvas.clientHeight=38;nodes.minimap.clientHeight=46;nodes.mapwrap.hidden=true;
 const modes=new Node();const doc={documentElement:new Node(),getElementById:id=>nodes[id],createElement:t=>new Node(t),createTextNode:s=>s,querySelectorAll:()=>[],querySelector:()=>modes};
 const context={document:doc,console,Option:function(t,v){let n=new Node('option');n.textContent=t;n.value=v;return n},window:{devicePixelRatio:1,addEventListener(){}},getComputedStyle:n=>({paddingLeft:'0',paddingRight:'0',getPropertyValue:k=>({'--scale':'2.45','--lane':'112','--rail':'40'})[k]}),matchMedia:q=>({matches:q.includes("min-width:601px")?nodes.viewport.clientWidth>=601:true}),requestAnimationFrame:fn=>{fn();return 1},clearTimeout,setTimeout};
-vm.createContext(context);vm.runInContext(source,context);const evalj=s=>vm.runInContext(s,context);
+doc.body=new Node('body');
+context.fetch=async url=>{
+  assert.equal(url,'data/data.json');
+  return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,url),'utf8'))};
+};
+async function run(){
+vm.createContext(context);await vm.runInContext(source,context);const evalj=s=>vm.runInContext(s,context);
 assert.equal(nodes.content.querySelectorAll('.event').length,82);assert.equal(evalj('data.length'),299);assert.equal(evalj('layout.columns.length'),evalj('names.length'));console.log('initial',nodes.count.textContent,nodes.minimap.getAttribute("aria-valuetext"));
 evalj("switchMode('org',{org:layout.columns[0].name})");assert.equal(nodes.content.querySelectorAll('.head').length,1);assert.equal(nodes.orgMode.getAttribute('aria-pressed'),'true');
 evalj("switchMode('hour',{hour:660})");assert.equal(nodes.hourMode.getAttribute('aria-pressed'),'true');const hourCount=evalj("baseRows.filter(r=>kind(r)==='timed'&&min(r.start)<720&&min(r.end)>660).length");assert.equal(nodes.content.querySelectorAll('.hourcard').length,hourCount);
@@ -113,7 +123,7 @@ for(const e of nodes.content.querySelectorAll('.event'))assert.equal(parseFloat(
 evalj("switchMode('hour',{hour:660})");
 assert(nodes.content.className.includes('hourview'));
 assert(!nodes.content.className.includes('orgview'));
-assert(html.includes('grid-column:1/-1;\n  width:50%;\n  justify-self:center;'));
+assert(css.includes('grid-column:1/-1;\n  width:50%;\n  justify-self:center;'));
 console.log('Preserved geometry, centered single-lane events, concurrent lane layout, and hour-grid CSS checked.');
 
 // Verify equal width math across hour selections, groups, and search results.
@@ -133,7 +143,7 @@ for(const [w,n] of [[601,2],[825,2],[826,3],[1099,3],[1102,4],[1200,4],[1378,5],
 }
 nodes.viewport.clientWidth=390;nodes.query.value='';evalj('render()');
 assert.equal(nodes.content.querySelector('.hourcontent').style['--hour-columns'],undefined);
-assert(/\.content\.hourview \.hourgrid\s*\{[^}]*justify-content:flex-start;/.test(html));
+assert(/\.content\.hourview \.hourgrid\s*\{[^}]*justify-content:flex-start;/.test(css));
 console.log('Shared hour width and unchanged mobile sizing rule verified.');
 
 // Group headings are visible in every view, with a single group or all groups.
@@ -162,8 +172,8 @@ assert.equal(nodes.content.querySelector('.allday').querySelectorAll('.hourcard'
 assert.equal(nodes.content.querySelector('.allday').tagName,'section');
 nodes.prefix.value='001';nodes.query.value='THIS_WILL_NOT_MATCH_A_PROGRAM_999';evalj('render()');
 assert.equal(nodes.content.querySelector('.group-title').textContent,'Group 001');
-assert(html.includes('.section-title.group-title{font-size:17px;'));
-assert(html.includes('.section-title.group-title{font-size:15px;'));
+assert(css.includes('.section-title.group-title{font-size:17px;'));
+assert(css.includes('.section-title.group-title{font-size:15px;'));
 console.log('Group headings, bilingual labels, and permanently expanded all-day programs verified.');
 
 // Compact overview header, with organization selection still available in org mode.
@@ -275,7 +285,7 @@ assert.equal(nodes.filterSummaryLabel.textContent,'Filtered by search');
 nodes.clearSearch.onclick();assert.equal(nodes.filterSummary.hidden,true);
 nodes.query.value='　';nodes.query.oninput();assert.equal(nodes.filterSummary.hidden,true);
 assert(html.includes('class="filter-glyph"'));
-assert(!html.includes('#filterSummary.filter-active::before'));
+assert(!css.includes('#filterSummary.filter-active::before'));
 console.log('Localized funnel badge, visibility, clear, and whitespace behavior verified.');
 
 // College of Design belongs to Faculties, immediately before other organizations.
@@ -302,11 +312,11 @@ assert.equal(nodes.mapThumb.className.includes('narrow-handle'),true);
 nodes.minimap.clientWidth=380;nodes.viewport.clientWidth=2560;evalj('render()');
 assert.equal(nodes.mapThumb.className.includes('narrow-handle'),Number(nodes.minimap.dataset.thumbWidth)<38);
 assert(html.includes('class="map-handle"'));
-assert(html.includes('#minimap{height:46px;--map-label-height:38px;--map-handle-height:12px;background:transparent;'));
-assert(html.includes('#mapCanvas{height:var(--map-label-height);border-radius:5px}'));
-assert(html.includes('bottom:-10px;height:var(--map-handle-height);'));
-assert(!html.includes('#minimap::after{'));
-assert(html.includes('#mapThumb.narrow-handle .handle-arrow{display:none}'));
+assert(css.includes('#minimap{height:46px;--map-label-height:38px;--map-handle-height:12px;background:transparent;'));
+assert(css.includes('#mapCanvas{height:var(--map-label-height);border-radius:5px}'));
+assert(css.includes('bottom:-10px;height:var(--map-handle-height);'));
+assert(!css.includes('#minimap::after{'));
+assert(css.includes('#mapThumb.narrow-handle .handle-arrow{display:none}'));
 console.log('Protruding grip with no visible track, centered label canvas, and arrow styling verified.');
 
 // Adjacent filter status and both clear actions.
@@ -319,7 +329,7 @@ nodes.query.value='zoom';nodes.query.oninput();evalj("setLanguage('en')");
 assert.equal(nodes.clearFilter.getAttribute('aria-label'),'Clear search filter');
 nodes.clearFilter.onclick();
 assert.equal(nodes.query.value,'');assert(nodes.filterSummary.hidden);
-assert(html.includes('.status{margin-left:0;max-width:100%'));
+assert(css.includes('.status{margin-left:0;max-width:100%'));
 assert(html.includes('id="filterSummaryLabel" role="status"></span><button type="button" id="clearFilter"'));
 // Location label appears on longer timeline events, all hour cards, and details.
 for(const e of nodes.content.querySelectorAll('.event')){
@@ -343,5 +353,7 @@ assert.equal(nodes.detailBody.querySelector('.platform-text').textContent,first.
 nodes.detail.close();
 nodes.prefix.value='004';evalj('render()');
 assert(nodes.content.querySelectorAll('.allday')[0].querySelectorAll('.platform-label').length===49);
-assert(html.includes('.platform-label::before{content:"";display:block;flex:0 0 7px;width:7px;height:7px;background:currentColor}'));
+assert(css.includes('.platform-label::before{content:"";display:block;flex:0 0 7px;width:7px;height:7px;background:currentColor}'));
 console.log('Adjacent status, both clear controls, platform colors in timelines/hour cards/all-day/detail verified.');
+}
+run().catch(error=>{console.error(error);process.exitCode=1;});
