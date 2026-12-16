@@ -1,8 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-let exceptions;
+let exceptions, platforms, roles, ui;
 let data, lang='ja', mode='all', activeDetail=null, noticeType='', noticeText='';
-const ui={ja:{brand:'プログラム・タイムテーブル',filters:'設定 ▾',collapse:'設定 ▴',org:'学部・組織',location:'実施場所',search:'キーワード',placeholder:'企画名・組織・講演者を検索（日英）',clearSearch:'検索をクリア',clearFilter:'検索による絞り込みを解除',view:'表示形式',timeline:'時間割',list:'一覧',density:'表示密度',dense:'高密度',normal:'標準',wide:'ゆったり',reset:'リセット',import:'CSV読込',allPrefix:'全区分',prefix:'区分',allOrg:'全組織',allLoc:'全場所',time:'時刻',timed:'時間指定',allDay:'終日範囲',unknown:'時刻未確定',empty:'該当する企画はありません。',speaker:'講演者',role:'役職・職階',capacity:'定員',period:'開始・終了',original:'元データ（日英併記を含む）',close:'閉じる',source:'学部名はExcelの原文を使用。開催日は未収録のためID先頭3桁で区分。00:00–00:00は時刻未確定扱い。',imported:'CSVを読み込みました。',error:'読込エラー：',count:'件',filterOn:'検索語で絞り込み中',untitled:'学部名なし'},en:{brand:'Program timetable',filters:'Filters ▾',collapse:'Filters ▴',org:'Organization',location:'Venue',search:'Search',placeholder:'Search title, organization or speaker (JA / EN)',clearSearch:'Clear search',clearFilter:'Clear search filter',view:'View',timeline:'Timetable',list:'List',density:'Density',dense:'Compact',normal:'Standard',wide:'Spacious',reset:'Reset',import:'Import CSV',allPrefix:'All groups',prefix:'Group',allOrg:'All organizations',allLoc:'All venues',time:'Time',timed:'Scheduled programs',allDay:'All-day range',unknown:'Time unspecified',empty:'No matching programs.',speaker:'Speaker',role:'Position',capacity:'Capacity',period:'Start / end',original:'Original source text (including bilingual text)',close:'Close',source:'Organization names come from the spreadsheet. Dates are not supplied; groups use the first three ID digits. 00:00–00:00 is treated as unspecified.',imported:'CSV imported.',error:'Import error: ',count:' programs',filterOn:'Filtered by search',untitled:'Unspecified organization'}};
 const t=k=>ui[lang][k], jp=s=>/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s), latin=s=>/[A-Za-z]/.test(s);
 // Detect language boundaries rather than blindly splitting every slash. Exact exceptions handle irregular source entries.
 function splitLanguage(value){const s=String(value||'').trim();if(Object.hasOwn(exceptions,s))return exceptions[s];if(!jp(s)||!latin(s))return [s,s];
@@ -13,8 +12,8 @@ function splitLanguage(value){const s=String(value||'').trim();if(Object.hasOwn(
 const local=s=>splitLanguage(s)[lang==='ja'?0:1];
 const prefix=r=>r.id.split('-')[0], org=r=>organizationFor(r.organization||'')?.canonical||r.organization||t('untitled'), orgLabel=s=>organizationFor(s)?.name[lang]||local(s), min=s=>{const [h,m]=s.split(':').map(Number);return h*60+m;},clock=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 const kind=r=>r.start==='00:00'&&r.end==='23:59'?'allDay':min(r.end)<=min(r.start)?'unknown':'timed';
-const locNames={'zoom':'Zoom','zoomウェビナー':'Zoom Webinar','webサイト':'Website','機構HP':'Institute website'};const locLabel=s=>lang==='en'?(locNames[s]||s):s;
-const cls=s=>({'zoom':'zoom','zoomウェビナー':'webinar','YouTube':'youtube','YouTube Live':'live'}[s]||'other');
+const locLabel = value => platforms.get(value)?.[lang] || value;
+const cls = value => platforms.get(value)?.className || 'other';
 // One location label component used in the timeline, cards and modal.
  // The square uses currentColor, so it always matches the label hue.
 function platformLabel(location,extra=''){
@@ -57,8 +56,7 @@ function orgOrder(a,b) {
 }
 const order=(a,b)=>min(a.start)-min(b.start)||min(a.end)-min(b.end)||a.id.localeCompare(b.id,'ja',{numeric:true});
 const role=r=>r.role_visibility.startsWith('2')?'':r.speaker_role;
-const roles={'教授':'Professor','准教授':'Associate Professor','客員教授':'Visiting Professor','助教':'Assistant Professor','特任研究員':'Project Researcher','理学系研究科長・理学部長':'Dean of the Graduate School / Faculty of Science','講演者役職、職階':'講演者役職、職階'};
-const roleLabel=r=>lang==='en'?(roles[role(r)]||role(r)):role(r);
+const roleLabel=r=>lang==='en'?(roles.get(role(r))||role(r)):role(r);
 // Identical English source titles can refer to different Japanese topics. Keep the original topic as a qualifier.
 let duplicates=new Set();function indexTitles(){const map=new Map();for(const r of data){const [ja,en]=splitLanguage(r.title),k=org(r)+'\0'+en;if(!map.has(k))map.set(k,new Set());map.get(k).add(ja);}duplicates=new Set([...map].filter(([,v])=>v.size>1).map(([k])=>k));}
 function title(r){const [ja,en]=splitLanguage(r.title);return lang==='ja'?ja:duplicates.has(org(r)+'\0'+en)&&ja!==en?en+' — '+ja:en;}
@@ -67,11 +65,8 @@ function showDetail(r){activeDetail=r;$('detailId').textContent=r.id;const box=$
 
 const keys=['id','start','end','location','capacity_calc','capacity_display','speaker','speaker_role','role_visibility','title','organization'];
 const optionalKeys=['organization_short_ja','organization_short_en'];
-function parseCSV(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],v='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){v+='"';i++;}else quoted=false;}else v+=c;}else if(c==='"'&&v===''){quoted=true;}else if(c===','){row.push(v);v='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);rows.push(row);row=[];v='';}else v+=c;}if(quoted)throw Error('CSVの引用符が閉じていません。');if(row.length||v!==''){row.push(v);rows.push(row);}const header=rows.shift()||[];if(keys.some(k=>!header.includes(k)))throw Error('CSVの列名が指定形式と一致しません。');const out=rows.filter(r=>r.some(Boolean)).map((r,i)=>{if(r.length!==header.length)throw Error((i+2)+'行目の列数が不正です。');return Object.fromEntries([...keys,...optionalKeys].map(k=>[k,r[header.indexOf(k)]||'']));});const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/;if(!out.length||out.some(r=>!r.id||!r.title||!r.location||!r.organization||!time.test(r.start)||!time.test(r.end)))throw Error('ID・タイトル・実施場所・学部名・時刻を確認してください。');if(new Set(out.map(r=>r.id)).size!==out.length)throw Error('IDが重複しています。');buildOrgShortIndex(out);return out;}
+function parseCSV(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],v='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){v+='"';i++;}else quoted=false;}else v+=c;}else if(c==='"'&&v===''){quoted=true;}else if(c===','){row.push(v);v='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);rows.push(row);row=[];v='';}else v+=c;}if(quoted)throw Error(t('csvQuotes'));if(row.length||v!==''){row.push(v);rows.push(row);}const header=rows.shift()||[];if(keys.some(k=>!header.includes(k)))throw Error(t('csvHeader'));const out=rows.filter(r=>r.some(Boolean)).map((r,i)=>{if(r.length!==header.length)throw Error(t('csvColumns').replace('{row}',i+2));return Object.fromEntries([...keys,...optionalKeys].map(k=>[k,r[header.indexOf(k)]||'']));});const time=/^(?:[01]\d|2[0-3]):[0-5]\d$/;if(!out.length||out.some(r=>!r.id||!r.title||!r.location||!r.organization||!time.test(r.start)||!time.test(r.end)))throw Error(t('csvFields'));if(new Set(out.map(r=>r.id)).size!==out.length)throw Error(t('csvDuplicate'));buildOrgShortIndex(out);return out;}
 
-// UI strings: source text itself is selected by the bilingual detector above.
-Object.assign(ui.ja,{whole:'全体',byOrg:'学部別',byHour:'時間帯別',dragHint:'枠をドラッグ・タップして移動',orgList:'組織一覧',tapHint:'学部名・時刻をタップして拡大',returnAll:'全体に戻る',previous:'前へ',next:'次へ',otherOrg:'研究所・その他の組織',faculties:'学部',orgUnit:'組織',timeActive:'時間帯開始時点で開催中',timeStarts:'この時間帯に開始',noHours:'時間指定のある企画がありません。',compressedHour:'企画のない時間帯（高さを圧縮）',noHourPrograms:'この時間帯に該当する時間指定の企画はありません。',otherTimes:'時間指定のない企画',minimap:'タイムテーブルのミニマップ',viewOrg:'この学部・組織を表示',viewHour:'この時間帯を表示',allCount:'件'});
-Object.assign(ui.en,{whole:'All',byOrg:'By organization',byHour:'By hour',dragHint:'Drag or tap the map to move',orgList:'Organizations',tapHint:'Tap a heading or time to expand',returnAll:'Back to all',previous:'Previous',next:'Next',otherOrg:'Institutes & other organizations',faculties:'Faculties',orgUnit:' organizations',timeActive:'Already underway at start of hour',timeStarts:'Starting in this hour',noHours:'No scheduled programs.',compressedHour:'Empty hour (compressed height)',noHourPrograms:'No scheduled programs in this hour.',otherTimes:'Programs without a specified time',minimap:'Timetable minimap',viewOrg:'Show this organization',viewHour:'Show this hour',allCount:' programs'});
 let selectedOrg='',selectedHour=null,baseRows=[],names=[],hours=[],layout=null,mapModel=null,mapGroup='',lastAll={x:0,y:0,org:''},lastGrid=null,drag=null;
 const viewport=$('viewport'),content=$('content'),map=$('minimap'),thumb=$('mapThumb');
 const prefersReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -230,8 +225,8 @@ function buildOrgShortIndex(rows){
   for(const [i,k] of optionalKeys.entries()){
    const value=String(r[k]||'').trim();
    if(!value)continue;
-   if(Array.from(value).length>3 || /[\r\n\t]/.test(value))throw Error((lang==='ja'?'略称は1～3文字で指定してください: ':'Abbreviations must be 1–3 characters: ')+key+' / '+k);
-   if(pair[i]&&pair[i]!==value)throw Error((lang==='ja'?'同一組織の略称が一致していません: ':'Conflicting abbreviations for organization: ')+key+' / '+k);
+   if(Array.from(value).length>3 || /[\r\n\t]/.test(value))throw Error(t('shortLength')+key+' / '+k);
+   if(pair[i]&&pair[i]!==value)throw Error(t('shortConflict')+key+' / '+k);
    pair[i]=value;
   }
  }
@@ -292,17 +287,25 @@ async function initialize() {
   document.body.inert = true;
   $('notice').textContent = '読み込み中…';
   try {
-    const [payload, master] = await Promise.all(
-      ['data/data.json', 'data/organizations.json'].map(async path => {
-        const response = await fetch(path);
-        if (!response.ok) throw Error(path + ' HTTP ' + response.status);
-        return response.json();
-      })
+    const [payload, master, locations, translations, pairs, ja, en] = await Promise.all(
+      ['data', 'organizations', 'platforms', 'roles', 'exceptions', 'locales/ja', 'locales/en']
+        .map(async file => {
+          const path = 'data/' + file + '.json';
+          const response = await fetch(path);
+          if (!response.ok) throw Error(path + ' HTTP ' + response.status);
+          return response.json();
+        })
     );
+    if (!Array.isArray(payload.programs)) throw Error('Invalid timetable data');
+    for (const key of new Set([...Object.keys(ja), ...Object.keys(en)])) {
+      if (typeof ja[key] !== 'string' || typeof en[key] !== 'string') throw Error('Invalid translation: ' + key);
+    }
+    ui = {ja, en};
+    platforms = new Map(Object.entries(locations));
+    roles = new Map(Object.entries(translations));
+    exceptions = pairs;
     organizations = buildOrganizations(master);
-    if (!Array.isArray(payload.programs) || !payload.exceptions) throw new Error('Invalid timetable data');
     data = payload.programs;
-    exceptions = payload.exceptions;
   } finally {
     document.body.inert = false;
   }
@@ -324,5 +327,5 @@ async function initialize() {
 }
 initialize().catch(error => {
   console.error(error);
-  $('notice').textContent = '初期データを読み込めません。HTTPサーバー経由で開き、data/data.json と data/organizations.json を確認してください。';
+  $('notice').textContent = '初期データを読み込めません。HTTPサーバー経由で開き、data/ 内のJSONファイルを確認してください。';
 });

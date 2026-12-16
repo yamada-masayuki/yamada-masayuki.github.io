@@ -1,0 +1,32 @@
+{
+  "zoomウェビナー": {
+    "ja": "zoomウェビナー",
+    "en": "Zoom Webinar",
+    "className": "webinar"
+  },
+  "zoom": {
+    "ja": "zoom",
+    "en": "Zoom",
+    "className": "zoom"
+  },
+  "YouTube Live": {
+    "ja": "YouTube Live",
+    "en": "YouTube Live",
+    "className": "live"
+  },
+  "YouTube": {
+    "ja": "YouTube",
+    "en": "YouTube",
+    "className": "youtube"
+  },
+  "webサイト": {
+    "ja": "webサイト",
+    "en": "Website",
+    "className": "other"
+  },
+  "機構HP": {
+    "ja": "機構HP",
+    "en": "Institute website",
+    "className": "other"
+  }
+}

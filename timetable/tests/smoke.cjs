@@ -27,11 +27,18 @@ const modes=new Node();const doc={documentElement:new Node(),getElementById:id=>
 const context={document:doc,console,Option:function(t,v){let n=new Node('option');n.textContent=t;n.value=v;return n},window:{devicePixelRatio:1,addEventListener(){}},getComputedStyle:n=>({paddingLeft:'0',paddingRight:'0',getPropertyValue:k=>({'--scale':'2.45','--lane':'112','--rail':'40'})[k]}),matchMedia:q=>({matches:q.includes("min-width:601px")?nodes.viewport.clientWidth>=601:true}),requestAnimationFrame:fn=>{fn();return 1},clearTimeout,setTimeout};
 doc.body=new Node('body');
 context.fetch=async url=>{
-  assert(['data/data.json','data/organizations.json'].includes(url));
+  assert(/^data\/(data|organizations|platforms|roles|exceptions|locales\/(ja|en))\.json$/.test(url));
   return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,url),'utf8'))};
 };
 async function run(){
 vm.createContext(context);await vm.runInContext(source,context);const evalj=s=>vm.runInContext(s,context);
+assert(evalj('data.every(row => platforms.has(row.location))'));
+assert.equal(evalj("locLabel('未登録')"),'未登録');
+assert.equal(evalj("cls('未登録')"),'other');
+assert(evalj("Object.entries(exceptions).every(([raw, pair]) => splitLanguage(raw) === pair)"));
+for(const [,key] of source.matchAll(/\bt\('([^']+)'\)/g)){
+  assert(evalj('Object.hasOwn(ui.ja,'+JSON.stringify(key)+')'),key);
+}
 assert.equal(nodes.content.querySelectorAll('.event').length,82);assert.equal(evalj('data.length'),299);assert.equal(evalj('layout.columns.length'),evalj('names.length'));console.log('initial',nodes.count.textContent,nodes.minimap.getAttribute("aria-valuetext"));
 evalj("switchMode('org',{org:layout.columns[0].name})");assert.equal(nodes.content.querySelectorAll('.head').length,1);assert.equal(nodes.orgMode.getAttribute('aria-pressed'),'true');
 evalj("switchMode('hour',{hour:660})");assert.equal(nodes.hourMode.getAttribute('aria-pressed'),'true');const hourCount=evalj("baseRows.filter(r=>kind(r)==='timed'&&min(r.start)<720&&min(r.end)>660).length");assert.equal(nodes.content.querySelectorAll('.hourcard').length,hourCount);
@@ -41,6 +48,10 @@ evalj("switchMode('hour',{hour:600})");
 assert.equal(nodes.content.querySelector('.underway-count').textContent,'0');
 evalj("switchMode('hour',{hour:660})");
 evalj("setLanguage('en')");
+assert.equal(evalj("locLabel('zoomウェビナー')"),'Zoom Webinar');
+assert.equal(evalj("roleLabel({speaker_role:'教授',role_visibility:'1'})"),'Professor');
+assert.throws(()=>evalj("parseCSV('bad')"),/column names/);
+
 assert.equal(nodes.content.querySelector('.underway-count').textContent,'6');
 assert.equal(nodes.content.querySelector('.starting-count').textContent,'13');
 nodes.prefix.value='002';evalj('render()');
