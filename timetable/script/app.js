@@ -287,16 +287,14 @@ async function initialize() {
   document.body.inert = true;
   $('notice').textContent = '読み込み中…';
   try {
-    const [payload, master, locations, translations, pairs, ja, en] = await Promise.all(
-      ['data', 'organizations', 'platforms', 'roles', 'exceptions', 'locales/ja', 'locales/en']
-        .map(async file => {
-          const path = 'data/' + file + '.json';
-          const response = await fetch(path);
-          if (!response.ok) throw Error(path + ' HTTP ' + response.status);
-          return response.json();
-        })
+    const [csv, master, locations, translations, pairs, ja, en] = await Promise.all(
+      ['programs.csv', 'organizations.json', 'platforms.json', 'roles.json',
+       'exceptions.json', 'locales/ja.json', 'locales/en.json'].map(async file => {
+        const response = await fetch('data/' + file);
+        if (!response.ok) throw Error(file + ' HTTP ' + response.status);
+        return file.endsWith('.csv') ? response.text() : response.json();
+      })
     );
-    if (!Array.isArray(payload.programs)) throw Error('Invalid timetable data');
     for (const key of new Set([...Object.keys(ja), ...Object.keys(en)])) {
       if (typeof ja[key] !== 'string' || typeof en[key] !== 'string') throw Error('Invalid translation: ' + key);
     }
@@ -305,7 +303,7 @@ async function initialize() {
     roles = new Map(Object.entries(translations));
     exceptions = pairs;
     organizations = buildOrganizations(master);
-    data = payload.programs;
+    data = parseCSV(csv);
   } finally {
     document.body.inert = false;
   }
@@ -327,5 +325,5 @@ async function initialize() {
 }
 initialize().catch(error => {
   console.error(error);
-  $('notice').textContent = '初期データを読み込めません。HTTPサーバー経由で開き、data/ 内のJSONファイルを確認してください。';
+  $('notice').textContent = '初期データを読み込めません。HTTPサーバー経由で開き、data/programs.csv と辞書のJSONファイルを確認してください。';
 });

@@ -26,18 +26,15 @@ python -m http.server 8000
 ├── README.md                          # 本文：仕様・設計意図・運用・今後の課題
 ├── data/
 │   ├── organizations.json             # 組織マスター（組織ID不要）
-│   ├── data.json                      # 初期企画データ
+│   ├── programs.csv                   # 企画データの原本（UTF-8、11列）
 │   ├── platforms.json                 # 実施場所の日英表示名・CSSクラス
 │   ├── roles.json                     # 役職の英訳
 │   ├── exceptions.json                # 日英分離の例外
-│   ├── locales/
-│   │   ├── ja.json                    # 日本語の画面文言
-│   │   └── en.json                    # 英語の画面文言
-│   └── programs-with-abbreviations.csv # 略称付きの13列CSV例（299件）
+│   └── locales/
+│       ├── ja.json                    # 日本語の画面文言
+│       └── en.json                    # 英語の画面文言
 └── tests/
-    ├── smoke.cjs                      # Node.jsで動く回帰テスト（模擬DOM）
-    └── fixtures/
-        └── programs-legacy.csv        # 11列の旧形式互換性確認用CSV
+    └── smoke.cjs                      # Node.jsで動く回帰テスト（模擬DOM）
 ```
 
 
@@ -121,7 +118,7 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 001-99-1,10:00,11:00,zoom,30,30,山田太郎,教授,1:表示する,模擬授業/Sample lecture,法学部/Faculty of Law,法,Law
 ```
 
-上記2行目は形式説明のための架空の例。実際のデータは `data/programs-with-abbreviations.csv` を参照。
+上記2行目は形式説明のための架空の例。実際のデータは `data/programs.csv` を参照。
 
 | 列名 | 説明 |
 |---|---|
@@ -139,20 +136,20 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 | organization_short_ja | 日本語略称（任意、1～3文字） |
 | organization_short_en | 英語略称（任意、1～3文字） |
 
-先頭11列の列名は必須。2つの略称列は任意で、旧11列形式も読み込める。ID・タイトル・実施場所・組織・時刻は空欄不可。定員等のその他の値は空欄可。
+先頭11列の列名は必須。2つの略称列は任意で、11列形式も読み込める。ID・タイトル・実施場所・組織・時刻は空欄不可。定員等のその他の値は空欄可。
 
 **略称はイベントごとではなく組織全体で共通。** 同一組織（マスター照合後）で異なる非空欄の略称があるとエラー。略称の空欄は許容し、同組織の別行の非空欄値を使用する。全行空欄の場合は組織マスターの略称、または組織名先頭3文字にフォールバック。
 
 ### 初期データと読み込みの関係
 
-- 初期データは `data/data.json` の `programs` 配列。
+- 起動時に `data/programs.csv` を取得し、手動読込と同じ検証処理を通す。
 - CSV読み込みはブラウザ内のデータを更新するだけで、HTML/CSVファイル自身やリポジトリを書き換えない。再読み込みすると初期データに戻る。
-- 恒久的に初期データを変更する場合は、CSVと data/data.json の企画情報（略称を除く）を一致させる必要がある（将来、ビルド自動化または外部CSV読み込みに変更する候補）。
+- 掲載内容を更新するには `data/programs.csv` を編集して公開する。UTF-8で保存し、IDの先頭ゼロと時刻の HH:MM 形式を保つ。略称は `data/organizations.json` で管理するため、原本には略称列を付けない。
 - 現行CSVは299件、組織30件。時間指定239件、終日49件、時刻未確定11件。開催区分001は82件、002は157件、003は11件、004は49件。開催日の情報はない。開催区分から日付を推測しないこと。
 
 ## 6. 実装の道案内
 
-画面構造は `index.html`、スタイルは `style/style.css`、処理は `script/app.js`、初期データは `data/data.json` にある。
+画面構造は `index.html`、スタイルは `style/style.css`、処理は `script/app.js`、初期データは `data/programs.csv` にある。
 
 | 関数・定数 | 役割 |
 |---|---|
@@ -186,7 +183,7 @@ id,start,end,location,capacity_calc,capacity_display,speaker,speaker_role,role_v
 - `data/platforms.json` のキーはCSVの実施場所と完全一致させる。`ja` と `en` は表示名、`className` はCSSの色分けに使う。未登録なら原文と `other` を使用する。
 - `data/roles.json` は役職の原文をキー、英訳を値とする。未登録の場合は原文を表示する。
 - `data/locales/ja.json` と `en.json` は同じキーを使う。CSVエラー文の `{row}` は行番号に置き換わる。辞書取得前の読み込み案内と取得失敗時の案内は `script/app.js` に残す。
-- 起動時に7つのJSONを並行取得する。公開時は `data/` 以下の辞書も一緒に配置する。
+- 起動時に企画CSVと6つのJSONを並行取得する。公開時は `data/` 以下の辞書も一緒に配置する。
 
 ### 日英併記
 
@@ -241,12 +238,12 @@ node tests/smoke.cjs
 4. **検索・表示切替時の閲覧位置**：絞り込み後に組織や時間の選択が変わることがあり、視覚的安定性をさらに改善できる。
 5. **アクセシビリティ・実機確認**：短時間企画のタップ領域、ミニマップで30組織を表示する場合の略称の可読性、キーボード操作を確認。
 6. **アニメーション**：現状は簡易的な拡大・フェード。クリックした見出しや時間帯から連続的に変形する厳密な共有要素ズームではない。
-7. **データ更新の自動化**：元CSVと初期JSONの一貫性維持。
+7. **データ更新の自動化**：公開前にCSVの形式とID重複を自動検証する。
 8. 参加者向けの「気になる企画の保存」や現在時刻表示は検討されたが未実装。現在時刻機能には正しい開催日が必要。
 
 ## 10. GitHubへの移行・公開時の注意
 
-初期の引き継ぎ先は**非公開リポジトリ**を推奨。CSV・data/data.jsonとも提供された実データ（講演者名等を含む）を収録しているため、一般公開やGitHub Pages有効化は、データ掲載・再配布の可否を確認してから行うこと。ライセンスは指定されていないため、引き継ぎ時に勝手に追加しない。
+初期の引き継ぎ先は**非公開リポジトリ**を推奨。企画CSVに提供された実データ（講演者名等を含む）を収録しているため、一般公開やGitHub Pages有効化は、データ掲載・再配布の可否を確認してから行うこと。ライセンスは指定されていないため、引き継ぎ時に勝手に追加しない。
 
 新しいリポジトリに登録する場合は、GitHubで空のリポジトリを作成後、ZIPを展開して上記の各ファイルをアップロードする。Git CLIを利用する場合の例（新規の空リポジトリ）：
 

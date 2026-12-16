@@ -27,7 +27,10 @@ const modes=new Node();const doc={documentElement:new Node(),getElementById:id=>
 const context={document:doc,console,Option:function(t,v){let n=new Node('option');n.textContent=t;n.value=v;return n},window:{devicePixelRatio:1,addEventListener(){}},getComputedStyle:n=>({paddingLeft:'0',paddingRight:'0',getPropertyValue:k=>({'--scale':'2.45','--lane':'112','--rail':'40'})[k]}),matchMedia:q=>({matches:q.includes("min-width:601px")?nodes.viewport.clientWidth>=601:true}),requestAnimationFrame:fn=>{fn();return 1},clearTimeout,setTimeout};
 doc.body=new Node('body');
 context.fetch=async url=>{
-  assert(/^data\/(data|organizations|platforms|roles|exceptions|locales\/(ja|en))\.json$/.test(url));
+  if (url === 'data/programs.csv') {
+    return {ok:true,text:async()=>fs.readFileSync(path.join(root,url),'utf8')};
+  }
+  assert(/^data\/(organizations|platforms|roles|exceptions|locales\/(ja|en))\.json$/.test(url));
   return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,url),'utf8'))};
 };
 async function run(){
@@ -65,7 +68,7 @@ evalj("switchMode('all')");assert.equal(nodes.content.querySelectorAll('.event')
 nodes.prefix.value='';evalj('render()');assert.equal(nodes.content.querySelectorAll('.event').length,239);assert.equal(nodes.content.querySelectorAll('.hourcard').length,60);
 nodes.prefix.value='002';evalj('render()');assert.equal(nodes.content.querySelectorAll('.event').length,157);
 evalj("setLanguage('en')");assert(nodes.count.textContent.includes('programs'));
-const csv=fs.readFileSync(path.join(root,'tests/fixtures/programs-legacy.csv'),'utf8');context.csvText=csv;assert.equal(evalj('parseCSV(csvText).length'),299);evalj('render()');
+const csv=fs.readFileSync(path.join(root,'data/programs.csv'),'utf8');context.csvText=csv;assert.equal(evalj('parseCSV(csvText).length'),299);evalj('render()');
 const before=nodes.viewport.scrollLeft;evalj("drag={id:1,offset:10}; dragTo(300)");assert(nodes.viewport.scrollLeft>before);console.log('drag scroll',nodes.viewport.scrollLeft,'hour count',hourCount);
 for(const px of [0,10,50,200,379,380]){context.px=px;const x=evalj('mapToTable(px)');context.xx=x;assert(Math.abs(evalj('tableToMap(xx)')-px)<1e-6);}
 assert(evalj('mapModel.segments.every(c=>c.pw>=11.5-1e-6)'));
@@ -77,7 +80,14 @@ assert.equal(evalj("shortOrgFor('未登録組織','ja')"),'未登録');
 assert(!evalj("isFaculty('未登録組織')"));
 assert.throws(()=>evalj("buildOrganizations(Array(2).fill(organizationFor('法学部')))"),/Duplicate/);
 assert.equal(evalj('parseCSV(csvText).length'),299);
-const revised=fs.readFileSync(path.join(root,'data/programs-with-abbreviations.csv'),'utf8');context.revised=revised;
+// Generate a 13-column import from the same programs, including quoted fields.
+const columns=evalj('[...keys,...optionalKeys]');
+const quote=value=>'"'+value.replaceAll('"','""')+'"';
+const revised=[columns.join(','),...evalj('parseCSV(csvText)').map(row=>
+  columns.map(key=>quote(row[key])).join(',')
+)].join('\r\n');
+context.revised=revised;
+assert(evalj("JSON.stringify(data)===JSON.stringify(parseCSV(csvText))"));
 assert.equal(evalj('parseCSV(revised).length'),299);assert.equal(evalj('Object.keys(parseCSV(revised)[0]).length'),13);
 const initialLaw=evalj("data.find(r=>r.organization.startsWith('法学部')).organization");
 context.initialLaw=initialLaw;assert.equal(evalj("shortOrgFor(initialLaw,'ja')"),'法');assert.equal(evalj("shortOrgFor(initialLaw,'en')"),'Law');
