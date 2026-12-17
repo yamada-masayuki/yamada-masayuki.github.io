@@ -69,7 +69,7 @@ function updateSearchState() {
   $('filterSummary').hidden = !active;
   $('filterSummaryLabel').textContent = active ? t('filterOn') : '';
 }
-function render({ preserve = false, at = null, x = null, animate = false } = {}) {
+function render({ preserve = false, at = null, x = null, animate = false, hourAction } = {}) {
   const oldX = viewport.scrollLeft,
     oldY = viewport.scrollTop;
   const { rows, timed, selectedRows } = filterPrograms($('query').value, $('prefix').value);
@@ -77,7 +77,7 @@ function render({ preserve = false, at = null, x = null, animate = false } = {})
   $('count').textContent =
     (mode === 'hour' ? hourCount : rows.length) + ' / ' + data.length + t('count');
   updateSearchState();
-  renderNav();
+  renderNav(hourAction);
   content.replaceChildren();
   content.classList.toggle('hourview', mode === 'hour');
   content.classList.toggle('orgview', mode === 'org');

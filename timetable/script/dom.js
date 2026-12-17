@@ -21,7 +21,7 @@ function btn(label, fn, klass = '', aria = '') {
   return b;
 }
 function icon() {
-  const span = el('span', 'expandicon', '⤢');
+  const span = el('span', 'expandicon');
   span.setAttribute('aria-hidden', 'true');
   return span;
 }
