@@ -58,10 +58,11 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
     const next = arrow(1, () => go(values[current + 1], 'step'), idx < 0 || idx >= values.length - 1);
     nav.append(prev);
     const chips = el('div', 'chips ' + (mode === 'hour' ? 'hourchips' : ''));
+    if (mode === 'hour') chips.style.setProperty('--hour-count', String(values.length));
     for (const v of values) {
       const b = btn(mode === 'org' ? orgLabel(v) : '', () => go(v));
       if (mode === 'hour') {
-        b.append(el('span', 'hour-label', clock(v) + '〜'));
+        b.append(el('span', 'hour-label', clock(v) + ' –'));
         b.setAttribute('aria-label', clock(v) + ' – ' + clock(v + 60) + ' · ' + t('viewHour'));
       }
       b.setAttribute('aria-pressed', String(selected === v));

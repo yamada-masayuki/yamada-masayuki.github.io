@@ -162,6 +162,12 @@
 #detailBody .platform-label{white-space:normal}
 
 /* Reserve space for markers centered on the first and last boundaries. */
+@media (min-width: 601px) {
+  .chips.hourchips {
+    /* Include the 6px marker clearance at each end. */
+    max-width: calc(var(--hour-count) * 112px + 12px);
+  }
+}
 .chips.hourchips {
   gap: 0;
   padding: 1px 6px;
