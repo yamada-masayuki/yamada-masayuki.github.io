@@ -1,15 +1,16 @@
 import { el, btn, platformLabel, groupName } from './dom.js';
 import { t, cls } from './i18n.js';
-import { org, orgLabel } from './organization.js';
+import { org, orgLabel, orgOrder } from './organization.js';
 import { title, prefix, uniq, selectedHour } from './state.js';
 import { clock, min, kind } from './schedule.js';
 import { showDetail } from './dialog.js';
-function card(r) {
+function card(r, showOrg = true) {
   const b = btn('', () => showDetail(r), 'item hourcard ' + cls(r.location));
   b.dataset.id = r.id;
   const meta = el('span', 'meta card-meta');
   meta.append(el('span', 'card-time', r.start + '–' + r.end), platformLabel(r.location));
-  b.append(el('span', 'orgtag', orgLabel(org(r))), meta, el('b', 'name', title(r)));
+  if (showOrg) b.append(el('span', 'orgtag', orgLabel(org(r))));
+  b.append(meta, el('b', 'name', title(r)));
   if (r.speaker) b.append(el('span', 'speaker', r.speaker));
   if (r.capacity_display) b.append(el('span', 'meta', t('capacity') + ': ' + r.capacity_display));
   return b;
@@ -24,9 +25,25 @@ function renderCards(rs, caption) {
   const parent = el('section', 'hoursection'),
     head = el('h2', 'hourheading');
   head.append(el('span', '', caption), el('small', '', String(rs.length)));
-  const grid = el('div', 'hourgrid');
-  rs.forEach((r) => grid.append(card(r)));
-  parent.append(head, grid);
+  parent.append(head);
+  const groups = new Map();
+  for (const row of rs) {
+    const name = org(row);
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(row);
+  }
+  for (const name of [...groups.keys()].sort(orgOrder)) {
+    const entries = groups.get(name);
+    entries.sort((a, b) => min(a.start) - min(b.start));
+    const section = el('section', 'hour-org'),
+      heading = el('h3', 'hour-org-title'),
+      grid = el('div', 'hourgrid');
+    const count = entries.length + (entries.length === 1 ? t('singleCount') : t('count'));
+    heading.append(el('span', '', orgLabel(name)), el('small', '', count));
+    for (const row of entries) grid.append(card(row, false));
+    section.append(heading, grid);
+    parent.append(section);
+  }
   return parent;
 }
 // All-day programs are a normal, permanently visible section. Only unspecified

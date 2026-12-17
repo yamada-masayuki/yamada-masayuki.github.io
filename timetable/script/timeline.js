@@ -140,17 +140,19 @@ function renderTimeline(rs, g, geo, switchMode) {
       }
     }
     const { placed } = arrange(rs.filter((r) => org(r) === c.name));
-    const b = headerButton(
-      '',
-      () => switchMode('org', { org: c.name }),
-      'headbtn',
-      t('viewOrg') + ' ' + orgLabel(c.name),
-    );
-    b.append(el('span', 'name', orgLabel(c.name)));
-    if (mode === 'all') b.append(icon());
-    b.title = t('viewOrg') + ' · ' + orgLabel(c.name);
-    b.setAttribute('aria-pressed', mode === 'org' && selectedOrg === c.name);
-    head.append(b);
+    if (mode === 'org') {
+      head.append(el('h3', 'org-heading', orgLabel(c.name)));
+    } else {
+      const b = headerButton(
+        '',
+        () => switchMode('org', { org: c.name }),
+        'headbtn',
+        t('viewOrg') + ' ' + orgLabel(c.name),
+      );
+      b.append(el('span', 'name', orgLabel(c.name)), icon());
+      b.title = t('viewOrg') + ' · ' + orgLabel(c.name);
+      head.append(b);
+    }
     headers.append(head);
     for (const { r, lane } of placed) {
       const item = btn('', () => showDetail(r), 'event ' + cls(r.location));
