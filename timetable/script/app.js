@@ -69,6 +69,7 @@ function updateSearchState() {
   $('filterSummary').hidden = !active;
   $('filterSummaryLabel').textContent = active ? t('filterOn') : '';
 }
+const hourSections = new Map();
 function render({ preserve = false, at = null, x = null, animate = false, hourAction } = {}) {
   const oldX = viewport.scrollLeft,
     oldY = viewport.scrollTop;
@@ -77,6 +78,7 @@ function render({ preserve = false, at = null, x = null, animate = false, hourAc
   $('count').textContent =
     (mode === 'hour' ? hourCount : rows.length) + ' / ' + data.length + t('count');
   updateSearchState();
+  if (mode !== 'hour') hourSections.clear();
   renderNav(hourAction);
   content.replaceChildren();
   content.classList.toggle('hourview', mode === 'hour');
@@ -87,7 +89,7 @@ function render({ preserve = false, at = null, x = null, animate = false, hourAc
       content.append(el('h2', 'section-title group-title', groupName($('prefix').value)));
     content.append(el('div', 'empty', t('empty')));
   } else if (mode === 'hour') {
-    renderHour(content, rows, selectedRows);
+    renderHour(content, rows, selectedRows, hourSections);
   } else {
     layout = renderSchedule(content, viewport, rows, timed, switchMode);
   }

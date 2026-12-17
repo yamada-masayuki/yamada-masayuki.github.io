@@ -20,12 +20,26 @@ function card(r, showOrg = true) {
 function hourColumnCount(containerWidth) {
   return Math.max(2, Math.floor((containerWidth - 4 + 6) / (270 + 6)));
 }
-function renderCards(rs, caption) {
-  if (!rs.length) return null;
+function renderCards(rs, caption, type, preferences, onlyOngoing = false) {
   const parent = el('section', 'hoursection'),
-    head = el('h2', 'hourheading');
-  head.append(el('span', '', caption), el('small', '', String(rs.length)));
-  parent.append(head);
+    head = el('h2', 'hourheading'),
+    panel = el('div', 'hour-panel');
+  const key = type + '-' + prefix(rs[0]);
+  panel.id = 'hour-panel-' + encodeURIComponent(key);
+  const toggle = btn('', () => {
+    preferences.set(key, panel.hidden);
+    expand(panel.hidden);
+  }, 'hour-toggle ' + type);
+  function expand(open) {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.setAttribute('aria-controls', panel.id);
+  toggle.append(el('span', '', caption), el('small', type + '-count', String(rs.length)));
+  // A temporary fallback must not overwrite the user's choice for other hours.
+  expand(onlyOngoing || (preferences.get(key) ?? type === 'starting'));
+  head.append(toggle);
+  parent.append(head, panel);
   const groups = new Map();
   for (const row of rs) {
     const name = org(row);
@@ -38,11 +52,11 @@ function renderCards(rs, caption) {
     const section = el('section', 'hour-org'),
       heading = el('h3', 'hour-org-title'),
       grid = el('div', 'hourgrid');
-    const count = entries.length + (entries.length === 1 ? t('singleCount') : t('count'));
+    const count = String(entries.length);
     heading.append(el('span', '', orgLabel(name)), el('small', '', count));
     for (const row of entries) grid.append(card(row, false));
     section.append(heading, grid);
-    parent.append(section);
+    panel.append(section);
   }
   return parent;
 }
@@ -66,34 +80,20 @@ export function appendUntimed(rs, k, parent, collapsed) {
   parent.append(d);
 }
 
-export function renderHour(content, rows, selectedRows) {
+export function renderHour(content, rows, selectedRows, preferences) {
   const body = el('div', 'hourcontent');
   if (selectedHour != null) {
     body.append(el('h2', 'focusTitle', clock(selectedHour) + ' – ' + clock(selectedHour + 60)));
-    // Both counts use the same filtered programs that are rendered below.
-    const underway = selectedRows.filter((r) => min(r.start) < selectedHour).length;
-    const starting = selectedRows.length - underway;
-    const summary = el('dl', 'hour-summary');
-    summary.append(
-      el('dt', '', t('timeActive')),
-      el('dd', 'underway-count', String(underway)),
-      el('dt', '', t('timeStarts')),
-      el('dd', 'starting-count', String(starting)),
-    );
-    body.append(summary);
   } else body.append(el('p', 'empty', t('noHours')));
   for (const g of uniq(rows.map(prefix)).sort()) {
     const list = selectedRows.filter((r) => prefix(r) === g);
     body.append(el('h2', 'section-title group-title', groupName(g)));
     const ongoing = list.filter((r) => min(r.start) < selectedHour),
       starting = list.filter((r) => min(r.start) >= selectedHour);
-    for (const [entries, label] of [
-      [ongoing, t('timeActive')],
-      [starting, t('timeStarts')],
-    ]) {
-      const c = renderCards(entries, label);
-      if (c) body.append(c);
-    }
+    if (ongoing.length)
+      body.append(renderCards(ongoing, t('timeActive'), 'underway', preferences, !starting.length));
+    if (starting.length)
+      body.append(renderCards(starting, t('timeStarts'), 'starting', preferences));
     if (selectedHour != null && !list.length) body.append(el('p', 'empty', t('noHourPrograms')));
     const rest = rows.filter((r) => prefix(r) === g);
     appendUntimed(

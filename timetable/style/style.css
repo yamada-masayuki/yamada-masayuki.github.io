@@ -19,11 +19,38 @@
 .languages{flex:none}
 .languages button{box-sizing:border-box;flex:0 0 42px;width:42px;min-width:42px;max-width:42px;padding:4px 0;text-align:center;justify-content:center;font-weight:650}
 @media(max-width:600px){.languages button{padding:4px 0;width:42px;min-width:42px;max-width:42px;flex-basis:42px}.tickbtn{min-height:0;padding:3px 0}}
-/* Compact two-line summary immediately below the selected hour. */
-.hour-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 16px;width:min(100%,440px);margin:0 0 8px;padding:7px 10px;background:#f1f6f9;border-left:3px solid #7fa6bf;border-radius:4px;color:#284b63;font-size:12px}
-.hour-summary dt{margin:0;min-width:0}
-.hour-summary dd{margin:0;text-align:right;font-size:15px;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums}
-@media(max-width:600px){.hour-summary{width:calc(100% - 8px);margin:0 4px 6px;padding:6px 9px;gap:3px 10px}}
+.hoursection .hourheading { display: block; padding: 0; background: transparent; }
+.hour-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+  background: #e5eef4;
+  color: var(--ink);
+}
+.hour-toggle small { margin-left: auto; font-size: 12px; }
+.hour-toggle::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border: solid var(--accent);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.hour-toggle[aria-expanded=true]::before { transform: rotate(135deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .hour-toggle::before { transition: transform 120ms; }
+}
+@media (hover: hover) {
+  .hour-toggle:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+}
+.hour-toggle:active { background: #c7e1f0; box-shadow: inset 0 0 0 2px var(--accent); }
 /* Primary navigation and search only; density is fixed to the compact default. */
 .bar{column-gap:8px;row-gap:4px}
 .searchline{flex:1 1 230px;min-width:80px;display:flex}
