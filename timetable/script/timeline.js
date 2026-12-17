@@ -69,6 +69,32 @@ export function geometry(
     axes,
   };
 }
+function headerButton(label, open, klass, aria) {
+  let touch = false;
+  const button = btn(label, (event) => {
+    const highlight = touch && event?.detail > 0;
+    touch = false;
+    open();
+    if (!highlight) return;
+    const selected = document.querySelector('#navigation .chips [data-current]');
+    const target = selected?.querySelector('.hour-label') || selected;
+    const ring = 'inset 0 0 0 3px #97e3ff';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target?.animate({ boxShadow: [ring, ring, reduced ? ring : 'inset 0 0 0 3px transparent'] }, 250);
+  }, klass, aria);
+  // Leave scrolling to the browser, which cancels the pointer when a pan starts.
+  button.onpointerdown = (event) => {
+    touch = event.pointerType === 'touch' && event.isPrimary;
+    if (touch) button.classList.add('touching');
+  };
+  button.onpointerup = button.onlostpointercapture = () => button.classList.remove('touching');
+  button.onpointercancel = () => {
+    touch = false;
+    button.classList.remove('touching');
+  };
+  return button;
+}
+
 function renderTimeline(rs, g, geo, switchMode) {
   const axis = geo.axes.get(g);
   const sheet = el('div', 'sheet');
@@ -85,7 +111,7 @@ function renderTimeline(rs, g, geo, switchMode) {
       tick = el('div', 'tick' + (band.compressed ? ' compressed-hour' : ''));
     tick.style.top = axis.position(h) + 'px';
     tick.style.height = band.height + 'px';
-    const b = btn(
+    const b = headerButton(
       clock(h),
       () => switchMode('hour', { hour: h }),
       'tickbtn',
@@ -114,7 +140,7 @@ function renderTimeline(rs, g, geo, switchMode) {
       }
     }
     const { placed } = arrange(rs.filter((r) => org(r) === c.name));
-    const b = btn(
+    const b = headerButton(
       '',
       () => switchMode('org', { org: c.name }),
       'headbtn',
