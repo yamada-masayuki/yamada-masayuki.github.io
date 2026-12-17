@@ -79,15 +79,26 @@ for(const [,key] of source.matchAll(/\bt\('([^']+)'\)/g)){
   assert(evalj('Object.hasOwn(ui.ja,'+JSON.stringify(key)+')'),key);
 }
 assert.equal(nodes.content.querySelectorAll('.event').length,82);assert.equal(evalj('data.length'),299);assert.equal(evalj('layout.columns.length'),evalj('names.length'));console.log('initial',nodes.count.textContent,nodes.minimap.getAttribute("aria-valuetext"));
+assert.equal(nodes.content.querySelector('.headbtn').querySelector('.expandicon').getAttribute('aria-hidden'),'true');
+assert.equal(nodes.content.querySelector('.tickbtn').querySelector('.expandicon').getAttribute('aria-hidden'),'true');
 evalj("switchMode('org',{org:layout.columns[0].name})");assert.equal(nodes.content.querySelectorAll('.head').length,1);assert.equal(nodes.orgMode.getAttribute('aria-pressed'),'true');
 evalj("switchMode('hour',{hour:660})");assert.equal(nodes.hourMode.getAttribute('aria-pressed'),'true');const hourCount=evalj("baseRows.filter(r=>kind(r)==='timed'&&min(r.start)<720&&min(r.end)>660).length");assert.equal(nodes.content.querySelectorAll('.hourcard').length,hourCount);
 assert.equal(nodes.content.querySelector('.underway-count').textContent,'6');
 assert.equal(nodes.content.querySelector('.starting-count').textContent,'13');
 const hourButtons = () => nodes.navigation.querySelector('.hourchips').children;
 assert(hourButtons().every(b=>/^\d{2}:00$/.test(b.children[0].textContent)));
-hourButtons().find(b=>b.children[0].textContent==='13:00').onclick();
+const targetHour = hourButtons().find(b=>b.children[0].textContent==='13:00');
+const strip = nodes.navigation.querySelector('.hourchips');
+strip.scrollLeft = 83;
+targetHour.onclick();
+assert.equal(strip.scrollLeft,83);
+assert.equal(nodes.navigation.querySelector('.hourchips'),strip);
 const chosen = hourButtons().filter(b=>b.getAttribute('aria-pressed')==='true');
 assert.equal(chosen.length,1);
+assert.equal(chosen[0],targetHour);
+nodes.navigation.querySelectorAll('.arrow')[1].onclick();
+assert.equal(nodes.content.querySelector('.focusTitle').textContent,'14:00 – 15:00');
+nodes.navigation.querySelectorAll('.arrow')[0].onclick();
 assert(chosen[0].getAttribute('aria-label').startsWith('13:00'));
 assert.equal(nodes.content.querySelector('.focusTitle').textContent,'13:00 – 14:00');
 evalj("switchMode('hour',{hour:600})");

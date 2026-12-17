@@ -27,7 +27,13 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
     b.disabled = disabled;
     return b;
   }
-  function renderNav() {
+  let updateHourNav;
+  function renderNav(hourAction) {
+    if (hourAction && updateHourNav) {
+      updateHourNav(hourAction);
+      return;
+    }
+    updateHourNav = null;
     const nav = $('navigation');
     nav.replaceChildren();
     nav.className = 'navigation ' + (mode === 'org' ? 'orgnav' : '');
@@ -45,8 +51,12 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
     const values = mode === 'org' ? names : hours,
       selected = mode === 'org' ? selectedOrg : selectedHour,
       idx = values.indexOf(selected),
-      go = (v) => (mode === 'org' ? navigateToOrg(v) : switchMode('hour', { hour: v }));
-    nav.append(arrow(-1, () => go(values[idx - 1]), idx <= 0));
+      go = (v, hourAction = 'select') =>
+        mode === 'org' ? navigateToOrg(v) : switchMode('hour', { hour: v, hourAction });
+    let current = idx;
+    const prev = arrow(-1, () => go(values[current - 1], 'step'), idx <= 0);
+    const next = arrow(1, () => go(values[current + 1], 'step'), idx < 0 || idx >= values.length - 1);
+    nav.append(prev);
     const chips = el('div', 'chips ' + (mode === 'hour' ? 'hourchips' : ''));
     for (const v of values) {
       const b = btn(mode === 'org' ? orgLabel(v) : '', () => go(v));
@@ -58,18 +68,35 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
       if (selected === v) b.dataset.current = '1';
       chips.append(b);
     }
-    nav.append(
-      chips,
-      arrow(1, () => go(values[idx + 1]), idx < 0 || idx >= values.length - 1),
-    );
-    if (mode === 'org')
+    nav.append(chips, next);
+    function center(button, smooth = false) {
+      if (!button || chips.scrollWidth <= chips.clientWidth) return;
+      const left = button.offsetLeft - chips.offsetLeft - (chips.clientWidth - button.clientWidth) / 2;
+      if (smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        chips.scrollTo({ left, behavior: 'smooth' });
+      else chips.scrollLeft = left;
+    }
+    if (mode === 'hour') {
+      center(chips.children[current]);
+      updateHourNav = (action) => {
+        const old = chips.children[current];
+        old.setAttribute('aria-pressed', 'false');
+        delete old.dataset.current;
+        current = values.indexOf(selectedHour);
+        const active = chips.children[current];
+        active.setAttribute('aria-pressed', 'true');
+        active.dataset.current = '1';
+        prev.disabled = current <= 0;
+        next.disabled = current >= values.length - 1;
+        if (action === 'step') center(active, true);
+        // Stop any ongoing arrow scroll at the tapped position.
+        else if (chips.scrollWidth > chips.clientWidth)
+          chips.scrollTo({ left: chips.scrollLeft, behavior: 'instant' });
+      };
+    } else {
       nav.append(btn(t('orgList') + ' ▾', () => openOrgDialog(navigateToOrg), 'navall'));
-    requestAnimationFrame(() => {
-      const cur = chips.querySelector('[data-current]');
-      if (cur)
-        chips.scrollLeft =
-          cur.offsetLeft - chips.offsetLeft - (chips.clientWidth - cur.clientWidth) / 2;
-    });
+      requestAnimationFrame(() => center(chips.children[current]));
+    }
   }
   function anchor() {
     const layout = getLayout(),
@@ -104,7 +131,7 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
         : off + layout.axes.get(s.dataset.group).position(a.minute),
     );
   }
-  function switchMode(next, { org: targetOrg, hour } = {}) {
+  function switchMode(next, { org: targetOrg, hour, hourAction } = {}) {
     const prior = mode,
       a = anchor();
     if (
@@ -139,7 +166,7 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
       refreshMap(true);
     } else if (next === 'org') {
       render({ at: prior === 'hour' ? lastGrid : a, animate: true });
-    } else render({ animate: true });
+    } else render({ animate: true, hourAction });
   }
   function bindNavigation() {
     $('allMode').onclick = () => switchMode('all');
