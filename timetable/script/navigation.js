@@ -61,8 +61,8 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
     for (const v of values) {
       const b = btn(mode === 'org' ? orgLabel(v) : '', () => go(v));
       if (mode === 'hour') {
-        b.append(el('span', 'hour-label', clock(v)));
-        b.setAttribute('aria-label', clock(v) + ' · ' + t('viewHour'));
+        b.append(el('span', 'hour-label', clock(v) + '〜'));
+        b.setAttribute('aria-label', clock(v) + ' – ' + clock(v + 60) + ' · ' + t('viewHour'));
       }
       b.setAttribute('aria-pressed', String(selected === v));
       if (selected === v) b.dataset.current = '1';

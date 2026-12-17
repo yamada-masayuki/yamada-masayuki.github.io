@@ -161,102 +161,94 @@
 .card-time{white-space:nowrap}
 #detailBody .platform-label{white-space:normal}
 
-/* One hit target per hour, including its mark on the time axis. */
+/* Reserve space for markers centered on the first and last boundaries. */
 .chips.hourchips {
-  --hour-axis: 45px;
   gap: 0;
-  padding: 0;
+  padding: 1px 6px;
   mask-image: none;
   container-type: inline-size;
 }
-.hourchips button,
-.hourchips button[aria-pressed=true] {
+.hourchips button, .hourchips button[aria-pressed=true] {
   position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
   flex: 1 0 76px;
   max-width: none;
-  min-width: 0;
-  height: calc(var(--hour-axis) + 18px);
-  padding: 1px 0 0;
+  overflow: visible;
+  padding: 0 0 6px;
   border: 0;
+  border-radius: 0;
   background: transparent;
-  color: var(--accent);
-  font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .hour-label {
-  position: relative;
   display: grid;
   place-items: center;
-  min-width: 62px;
-  height: 32px;
-  padding-bottom: 5px;
-  border: 1px solid #afc9d7;
-  border-radius: 7px;
-  background: #f5fafc;
+  height: 28px;
+  color: var(--accent);
 }
-.hourchips button::before,
-.hourchips button::after {
-  content: "";
-  position: absolute;
-  top: var(--hour-axis);
+@media (max-width: 600px) {
+  .hour-label { height: 26px; }
 }
-.hourchips button::before {
-  transform: translateY(-50%);
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #b4cdd9;
-}
-.hourchips button:first-child::before { left: 50%; }
-.hourchips button:last-child::before { right: 50%; }
-.hourchips button::after {
-  left: 50%;
-  box-sizing: border-box;
-  transform: translate(-50%, -50%);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 2px solid #60879d;
-  background: white;
-}
-.hourchips button:is(:hover, :focus-visible) .hour-label {
-  border-color: var(--accent);
-  background: #e1f1f8;
+@media (hover: hover) {
+  .hourchips button:hover .hour-label { background: #dcecf5; }
 }
 .hourchips button[aria-pressed=true] .hour-label {
+  background: var(--accent);
   color: white;
-  background: var(--accent);
-  border-color: var(--accent);
+  font-weight: 700;
 }
-.hourchips button[aria-pressed=true]::after {
-  width: 16px;
-  height: 16px;
+.hourchips button:focus-visible .hour-label {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.hourchips button::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  height: 2px;
+  background: #aac7d8;
+}
+.hourchips button[aria-pressed=true]::before {
+  height: 3px;
   background: var(--accent);
-  border-color: white;
+}
+.hourchips button::after, .hourchips button:last-child .hour-label::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  bottom: 6px;
+  left: 0;
+  transform: translate(-50%, 50%);
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid #60879d;
+  border-radius: 50%;
+  background: white;
+  pointer-events: none;
+}
+.hourchips button:last-child .hour-label::after { left: 100%; }
+.hourchips button[aria-pressed=true]::after {
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  background: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
 }
-/* Fit complete hour labels around the selected hour on narrow screens. */
-@container (width < 540px) {
+@container (width < 608px) {
   .hourchips button, .hourchips button[aria-pressed=true] {
     flex-basis: 20%;
     font-size: 12px;
   }
-  .hour-label { min-width: 54px; }
 }
-@container (width < 300px) {
+@container (width < 310px) {
   .hourchips button, .hourchips button[aria-pressed=true] { flex-basis: calc(100% / 3); }
 }
 @container (width < 174px) {
   .hourchips button, .hourchips button[aria-pressed=true] { flex-basis: 100%; }
 }
-
 @media (prefers-reduced-motion: no-preference) {
-  .hour-label { transition: background-color 150ms, color 150ms, border-color 150ms; }
-  .hourchips button::after { transition: width 150ms, height 150ms, background-color 150ms; }
+  .hour-label { transition: background-color 150ms, color 150ms; }
 }
 
 /* The entire header is the target. Only the arrow moves when pressed. */
