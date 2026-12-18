@@ -427,19 +427,19 @@ console.log('Localized funnel badge, visibility, clear, and whitespace behavior 
 
 // College of Design belongs to Faculties, immediately before other organizations.
 nodes.prefix.value='';nodes.query.value='';evalj("setLanguage('ja');switchMode('all');render()");
-assert(evalj("isFaculty('UTokyo College of Design')"));
+assert(evalj("isFaculty('College of Design')"));
 assert.equal(evalj('new Set([...organizations.values()].filter(o=>o.category==="faculty")).size'),11);
-assert(evalj("orgOrder('薬学部/Faculty of Pharmaceutical Sciences','UTokyo College of Design')<0"));
-assert(evalj("orgOrder('UTokyo College of Design','附属図書館/Library')<0"));
+assert(evalj("orgOrder('薬学部/Faculty of Pharmaceutical Sciences','College of Design')<0"));
+assert(evalj("orgOrder('College of Design','附属図書館/Library')<0"));
 nodes.orgMode.onclick();
 nodes.navigation.querySelectorAll('.navall').at(-1).onclick();
 assert(nodes.orgDialog.open);
 const grids=nodes.orgChoices.querySelectorAll('.org-choice-grid');
-assert(grids[0].children.some(b=>b.children[0].textContent==='UTokyo College of Design'));
-assert(!grids[1].children.some(b=>b.children[0].textContent==='UTokyo College of Design'));
-grids[0].children.find(b=>b.children[0].textContent==='UTokyo College of Design').onclick();
+assert(grids[0].children.some(b=>b.children[0].textContent==='College of Design'));
+assert(!grids[1].children.some(b=>b.children[0].textContent==='College of Design'));
+grids[0].children.find(b=>b.children[0].textContent==='College of Design').onclick();
 assert(!nodes.orgDialog.open);
-assert.equal(evalj('selectedOrg'),'UTokyo College of Design');
+assert.equal(evalj('selectedOrg'),'College of Design');
 assert.equal(evalj('mode'),'org');
 console.log('College of Design classification, ordering and selection verified.');
 
