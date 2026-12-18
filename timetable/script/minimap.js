@@ -75,7 +75,7 @@ export function createMinimap({ viewport, content, getLayout }) {
     $('mapwrap').hidden = !(
       layout &&
       layout.width > 0 &&
-      (mode === 'all' || layout.width > viewport.clientWidth - layout.rail)
+      (mode === 'all' || viewport.scrollWidth - viewport.clientWidth > 1)
     );
   }
   function tableToMap(value) {
