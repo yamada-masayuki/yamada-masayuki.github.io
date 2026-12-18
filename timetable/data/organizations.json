@@ -42,7 +42,7 @@
     },
     "shortName": {
       "ja": "文",
-      "en": "Lit"
+      "en": "Let"
     },
     "category": "faculty",
     "order": 40
@@ -121,12 +121,12 @@
   },
   {
     "name": {
-      "ja": "UTokyo College of Design",
-      "en": "UTokyo College of Design"
+      "ja": "College of Design",
+      "en": "College of Design"
     },
     "shortName": {
       "ja": "デザ",
-      "en": "CoD"
+      "en": "UTD"
     },
     "category": "faculty",
     "order": 110
@@ -138,7 +138,7 @@
     },
     "shortName": {
       "ja": "数物",
-      "en": "IPM"
+      "en": "PMU"
     },
     "category": "other",
     "order": 120
@@ -161,7 +161,7 @@
       "en": "Startup Support"
     },
     "shortName": {
-      "ja": "起業",
+      "ja": "スタ",
       "en": "SU"
     },
     "category": "other",
@@ -173,8 +173,8 @@
       "en": "International Research Center for Neurointelligence"
     },
     "shortName": {
-      "ja": "脳研",
-      "en": "IRC"
+      "ja": "ニュ",
+      "en": "RCN"
     },
     "category": "other",
     "order": 150
@@ -185,7 +185,7 @@
       "en": "Office for Disability Equity"
     },
     "shortName": {
-      "ja": "バリ",
+      "ja": "バＦ",
       "en": "ODE"
     },
     "category": "other",
@@ -198,7 +198,7 @@
     },
     "shortName": {
       "ja": "宇宙",
-      "en": "ICR"
+      "en": "CRR"
     },
     "category": "other",
     "order": 170
@@ -210,7 +210,7 @@
     },
     "shortName": {
       "ja": "学支",
-      "en": "SSG"
+      "en": "SS"
     },
     "category": "other",
     "order": 180
@@ -318,7 +318,7 @@
     },
     "shortName": {
       "ja": "女子",
-      "en": "SAT"
+      "en": "Sat"
     },
     "category": "other",
     "order": 270
