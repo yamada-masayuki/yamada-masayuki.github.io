@@ -49,10 +49,8 @@ export function geometry(
   // Search must not turn a genuinely occupied hour into a compressed gap.
   const axes = new Map(
     groups.map((g) => {
-      const scheduled =
-        mode === 'org'
-          ? data.filter((r) => prefix(r) === g && org(r) === organization && kind(r) === 'timed')
-          : [];
+      const scheduled = data.filter(r => prefix(r) === g && kind(r) === 'timed' &&
+        (mode !== 'org' || org(r) === organization));
       return [g, makeTimeAxis(start, end, scale, scheduled, mode === 'org')];
     }),
   );
@@ -60,7 +58,6 @@ export function geometry(
     start,
     end,
     scale,
-    height: (end - start) * scale,
     laneWidth,
     width: x,
     columns,
@@ -135,6 +132,7 @@ function renderTimeline(rs, g, geo, switchMode) {
         const cell = el('div', 'timeband' + (band.compressed ? ' compressed-band' : ''));
         cell.style.top = axis.position(band.start) + 'px';
         cell.style.height = band.height + 'px';
+        cell.style.setProperty('--half-hour', (axis.position(band.start + 30) - band.y - 1) + 'px');
         cell.setAttribute('aria-hidden', 'true');
         track.append(cell);
       }
@@ -167,10 +165,7 @@ function renderTimeline(rs, g, geo, switchMode) {
       item.style.left = lane * geo.laneWidth + (geo.laneWidth - eventWidth) / 2 + 'px';
       item.style.width = eventWidth + 'px';
       if (duration <= 20) item.classList.add('short');
-      if (duration <= 5) {
-        item.classList.add('tiny');
-        item.append(el('b', '', r.start + ' ' + title(r)));
-      } else item.append(el('time', '', r.start + '–' + r.end), el('b', '', title(r)));
+      item.append(el('time', '', r.start + '–' + r.end), el('b', 'event-title', title(r)));
       if (duration >= 35) item.append(platformLabel(r.location, 'evtloc'));
       item.title = r.start + '–' + r.end + ' ' + title(r);
       item.setAttribute('aria-label', item.title);
@@ -207,5 +202,11 @@ export function renderSchedule(content, viewport, rows, timed, switchMode) {
     );
     content.append(sec);
   }
+  // Read all flex heights before applying clamps, including cards with a platform label.
+  const titles = [...content.querySelectorAll('.event-title')];
+  const lines = titles.map(node =>
+    Math.max(2, Math.floor((node.clientHeight + 0.5) / parseFloat(getComputedStyle(node).lineHeight))),
+  );
+  titles.forEach((node, i) => { node.style.webkitLineClamp = lines[i]; });
   return layout;
 }

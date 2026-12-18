@@ -1,3 +1,4 @@
+import { createScrollHints } from './scrollHints.js';
 import { loadData, parseCSV } from './data.js';
 import { configureLocale, selectLanguage, lang, t } from './i18n.js';
 import { configureOrganizations } from './organization.js';
@@ -24,6 +25,7 @@ const viewport = $('viewport'),
   content = $('content');
 const view = { viewport, content, getLayout: () => layout };
 const minimap = createMinimap(view);
+const updateHints = createScrollHints(view);
 const { bindNavigation, switchMode, renderNav, anchor, restoreAnchor, resetPosition } =
   createNavigation(view, render, minimap.refreshMap);
 const prefersReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,7 +72,7 @@ function updateSearchState() {
   $('filterSummaryLabel').textContent = active ? t('filterOn') : '';
 }
 const hourSections = new Map();
-function render({ preserve = false, at = null, x = null, animate = false, hourAction } = {}) {
+function render({ preserve = false, at = null, x = null, animate = false, hints = true, hourAction } = {}) {
   const oldX = viewport.scrollLeft,
     oldY = viewport.scrollTop;
   const { rows, timed, selectedRows } = filterPrograms($('query').value, $('prefix').value);
@@ -118,6 +120,7 @@ function render({ preserve = false, at = null, x = null, animate = false, hourAc
       );
   }
   minimap.refreshMap(true);
+  updateHints(hints && !!layout);
 }
 function setLanguage(l) {
   selectLanguage(l);
@@ -144,11 +147,11 @@ async function initialize() {
   $('ja').onclick = () => setLanguage('ja');
   $('en').onclick = () => setLanguage('en');
   $('prefix').onchange = () => render();
-  $('query').oninput = () => render();
-  $('query').addEventListener('search', () => render());
+  $('query').oninput = () => render({ hints: false });
+  $('query').addEventListener('search', () => render({ hints: false }));
   $('clearSearch').onclick = () => {
     $('query').value = '';
-    render();
+    render({ hints: false });
     $('query').focus({ preventScroll: true });
   };
   // Both clear controls remove the same keyword filter and return to the search field.
@@ -180,7 +183,7 @@ async function initialize() {
   let resizeTimer;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => render({ at: anchor(), preserve: true }), 100);
+    resizeTimer = setTimeout(() => render({ at: anchor(), preserve: true, hints: false }), 100);
   });
   updateUI();
   filters(true);
