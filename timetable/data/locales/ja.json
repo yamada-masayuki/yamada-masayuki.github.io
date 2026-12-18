@@ -43,6 +43,7 @@
   "byHour": "時間帯別",
   "dragHint": "枠をドラッグ・タップして移動",
   "orgList": "組織一覧",
+  "orgListShort": "一覧",
   "tapHint": "学部名・時刻をタップして拡大",
   "returnAll": "全体に戻る",
   "previous": "前へ",

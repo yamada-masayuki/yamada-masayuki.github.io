@@ -1,5 +1,5 @@
 import { $, groupName } from './dom.js';
-import { t, lang, jp } from './i18n.js';
+import { t, lang } from './i18n.js';
 import { orgLabel, shortOrg } from './organization.js';
 import { mode } from './state.js';
 import { activeSheet } from './navigation.js';
@@ -37,6 +37,29 @@ export function labelSegments(cols, w) {
     x += item.pw;
     return item;
   });
+}
+
+// Choose one orientation and type size for the entire strip.
+const mapFont = (size) =>
+  `700 ${size}px -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif`;
+
+export function mapTypography(ctx, segments, labels, height, headerSize, language) {
+  ctx.font = mapFont(headerSize);
+  if (labels.every((label, i) => ctx.measureText(label).width + 4 <= segments[i].pw))
+    return { direction: 'horizontal', size: headerSize };
+
+  const stack = language === 'ja';
+  const span = Math.max(1, height - 8);
+  const size = Math.min(headerSize, stack ? 10 : 11);
+  ctx.font = mapFont(size);
+  let scale = 1;
+  labels.forEach((label, i) => {
+    const chars = Array.from(label);
+    const width = stack ? Math.max(...chars.map(ch => ctx.measureText(ch).width)) : size;
+    const length = stack ? chars.length * size : ctx.measureText(label).width;
+    scale = Math.min(scale, Math.max(1, segments[i].pw - 0.5) / width, span / length);
+  });
+  return { direction: stack ? 'stack' : 'rotate', size: size * scale };
 }
 
 export function createMinimap({ viewport, content, getLayout }) {
@@ -79,6 +102,13 @@ export function createMinimap({ viewport, content, getLayout }) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const segments = labelSegments(layout.columns, w);
+    const labels = segments.map(c => shortOrg(c.name));
+    const header = content.querySelector('.headbtn') || content.querySelector('.org-heading');
+    const headerSize = parseFloat(getComputedStyle(header).fontSize) || 11;
+    const { direction, size } = mapTypography(ctx, segments, labels, h, headerSize, lang);
+    ctx.font = mapFont(size);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     for (const [i, c] of segments.entries()) {
       ctx.fillStyle = i % 2 ? '#dce8ef' : '#f0f5f8';
       ctx.fillRect(c.px, 0, c.pw, h);
@@ -88,38 +118,19 @@ export function createMinimap({ viewport, content, getLayout }) {
       ctx.moveTo(c.px + 0.5, 0);
       ctx.lineTo(c.px + 0.5, h);
       ctx.stroke();
-      const label = shortOrg(c.name),
-        chars = Array.from(label),
-        size = Math.min(12, Math.max(7.5, c.pw - 1.3)),
-        cx = c.px + c.pw / 2;
+      const label = labels[i], cx = c.px + c.pw / 2;
       ctx.save();
       ctx.beginPath();
       ctx.rect(c.px + 0.5, 0, Math.max(0, c.pw - 1), h);
       ctx.clip();
       ctx.fillStyle = '#183c55';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font =
-        '700 ' +
-        size +
-        'px -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif';
-      const measured = ctx.measureText(label).width,
-        verticalSpan = Math.max(1, h - 8);
-      if (measured <= c.pw - 2) {
+      if (direction === 'horizontal') {
         ctx.fillText(label, cx, h / 2);
-      } else if (lang === 'ja' && jp(label)) {
-        // Stack longer abbreviations around the same center, above the grip overlap.
-        const fitSize = Math.min(size, verticalSpan / chars.length),
-          line = Math.min(fitSize + 1, verticalSpan / chars.length);
-        ctx.font =
-          '700 ' +
-          fitSize +
-          'px -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif';
+      } else if (direction === 'stack') {
+        const chars = Array.from(label);
+        const line = Math.min(size + 1, (h - 8) / chars.length);
         chars.forEach((ch, j) => ctx.fillText(ch, cx, h / 2 + (j - (chars.length - 1) / 2) * line));
       } else {
-        // Rotated Latin abbreviations are fitted to the centered safe height.
-        if (measured > verticalSpan)
-          ctx.font = '700 ' + (size * verticalSpan) / measured + 'px sans-serif';
         ctx.translate(cx, h / 2);
         ctx.rotate(-Math.PI / 2);
         ctx.fillText(label, 0, 0);

@@ -43,6 +43,7 @@
   "byHour": "By hour",
   "dragHint": "Drag or tap the map to move",
   "orgList": "Organizations",
+  "orgListShort": "List",
   "tapHint": "Tap a heading or time to expand",
   "returnAll": "Back to all",
   "previous": "Previous",
