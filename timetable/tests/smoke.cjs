@@ -37,7 +37,7 @@ function loadModule(filename) {
   return modules.get(filename);
 }
 class Node {
- constructor(tag='div',id=''){this.tagName=tag;this.id=id;this.children=[];this.dataset={};this.attributes={};this.className='';this.hidden=false;this.scrollLeft=0;this.scrollTop=0;this.clientWidth=id==='minimap'?380:id==='viewport'?390:100;this.clientHeight=id==='minimap'?30:700;this.style={setProperty(k,v){this[k]=v}};this.val='';this.classList={add:x=>this.className+=' '+x,remove:x=>this.className=this.className.split(' ').filter(c=>c!==x).join(' '),toggle:(x,b)=>b?this.classList.add(x):this.classList.remove(x)};}
+ constructor(tag='div',id=''){this.clientLeft=0;this.clientTop=0;this.tagName=tag;this.id=id;this.children=[];this.dataset={};this.attributes={};this.className='';this.hidden=false;this.scrollLeft=0;this.scrollTop=0;this.clientWidth=id==='minimap'?380:id==='viewport'?390:100;this.clientHeight=id==='minimap'?30:700;this.style={setProperty(k,v){this[k]=v}};this.val='';this.classList={add:x=>this.className+=' '+x,remove:x=>this.className=this.className.split(' ').filter(c=>c!==x).join(' '),toggle:(x,b)=>b?this.classList.add(x):this.classList.remove(x)};}
  get value(){return this.val} set value(v){this.val=String(v)}
  get textContent(){return this.txt??''} set textContent(v){this.txt=String(v);this.children=[]}
  append(...children){for(const n of children){this.children.push(n);if(typeof n==='object'){n.parent=this;if(n.className==='hourcontent')n.clientWidth=nodes.viewport.clientWidth;}}}
@@ -55,7 +55,7 @@ const nodes={};for(const m of html.matchAll(/id="([^"]+)"/g))nodes[m[1]]=new Nod
 
 nodes.mapCanvas.clientHeight=38;nodes.minimap.clientHeight=46;nodes.mapwrap.hidden=true;
 const modes=new Node();const doc={documentElement:new Node(),getElementById:id=>nodes[id],createElement:t=>new Node(t),createTextNode:s=>s,querySelectorAll:()=>[],querySelector:()=>modes};
-const context={document:doc,console,Option:function(t,v){let n=new Node('option');n.textContent=t;n.value=v;return n},window:{devicePixelRatio:1,addEventListener(){}},getComputedStyle:n=>({paddingLeft:'0',paddingRight:'0',getPropertyValue:k=>({'--scale':'2.45','--lane':'112','--rail':'40'})[k]}),matchMedia:q=>({matches:q.includes("min-width:601px")?nodes.viewport.clientWidth>=601:true}),requestAnimationFrame:fn=>{fn();return 1},clearTimeout,setTimeout};
+const context={document:doc,console,Option:function(t,v){let n=new Node('option');n.textContent=t;n.value=v;return n},window:{devicePixelRatio:1,addEventListener(){}},getComputedStyle:n=>({lineHeight:'14.3px',paddingLeft:'0',paddingRight:'0',getPropertyValue:k=>({'--scale':'2.45','--lane':'112','--rail':'40'})[k]}),matchMedia:q=>({matches:q.includes("min-width:601px")?nodes.viewport.clientWidth>=601:true}),requestAnimationFrame:fn=>{fn();return 1},clearTimeout,setTimeout};
 doc.body=new Node('body');
 context.fetch=async url=>{
   if (url === 'data/programs.csv') {
@@ -349,6 +349,34 @@ assert.equal(nodes.navigation.hidden,true);
 assert.equal(nodes.navigation.children.length,0);
 console.log('Compact overview header, accessible minimap, and navigation across view changes verified.');
 
+// Hints only appear for directions with remaining scroll range.
+nodes.viewport.scrollHeight=900;
+nodes.prefix.value='001';nodes.query.value='';evalj("switchMode('all');render()");
+assert(!nodes.hintRight.hidden && !nodes.hintDown.hidden);
+nodes.viewport.scrollTop=200;
+nodes.viewport.events.scroll();
+assert(nodes.hintRight.hidden && nodes.hintDown.hidden);
+evalj('render({preserve:true})');
+assert(!nodes.hintRight.hidden && nodes.hintDown.hidden);
+nodes.query.oninput();
+assert(nodes.hintRight.hidden && nodes.hintDown.hidden);
+delete nodes.viewport.scrollHeight;
+
+// A 5-minute talk nested in a 15-minute slot only expands the first five minutes.
+const denseAxis = evalj(`makeTimeAxis(600,780,2.5,[
+  {start:'10:00',end:'10:15'}, {start:'10:00',end:'10:05'},
+  {start:'10:15',end:'10:30'}, {start:'10:15',end:'10:30'},
+  {start:'10:58',end:'11:03'}
+],true)`);
+const near=(x,y)=>assert(Math.abs(x-y)<1e-7);
+near(denseAxis.position(605),50);
+near(denseAxis.position(615),75);
+near(denseAxis.position(630),125);
+near(denseAxis.position(658),195);
+near(denseAxis.position(663)-denseAxis.position(658),50);
+near(denseAxis.bands[2].height,75);
+for(let m=600;m<=780;m+=0.5)near(denseAxis.minuteAt(denseAxis.position(m)),m);
+
 // Synthetic time axis: exact boundaries and crossing events.
 evalj("globalThis.testAxis=makeTimeAxis(600,840,2.5,[{start:'10:15',end:'10:45'},{start:'13:00',end:'13:25'}],true)");
 assert.equal(evalj('testAxis.height'),450);
@@ -361,8 +389,11 @@ assert.equal(evalj("makeTimeAxis(600,840,2.5,[],false).height"),600);
 // Check actual group data and rendered event/tick coordinates on mobile and desktop.
 for(const w of [390,1440]){
  nodes.viewport.clientWidth=w;nodes.prefix.value='001';nodes.query.value='';evalj("switchMode('all');render()");
- assert(evalj('[...layout.axes.values()].every(a=>!a.variable)'));
- assert(evalj('[...layout.axes.values()].every(a=>a.height===layout.height)'));
+ assert(evalj('[...layout.axes.values()].every(a=>a.variable && !a.bands.some(b=>b.compressed))'));
+ for(const e of nodes.content.querySelectorAll('.event')){
+   assert(parseFloat(e.style.height)>=48-1e-7);
+   assert(e.querySelector('.event-title'));
+ }
  const list=evalj('names.slice()');
  let compressed=0;
  for(const name of list){
@@ -380,14 +411,16 @@ for(const w of [390,1440]){
     const b=bands[i];context.h=b.start;
     const occupied=evalj("data.some(r=>prefix(r)===gg&&org(r)===selectedOrg&&kind(r)==='timed'&&min(r.start)<h+60&&min(r.end)>h)");
     assert.equal(b.compressed,!occupied);
-    assert.equal(parseFloat(ticks[i].style.height),60*evalj('layout.scale')*(occupied?1:.5));
     assert(Math.abs(parseFloat(ticks[i].style.top)-axis.position(b.start))<1e-7);
+    assert(Math.abs(parseFloat(ticks[i].style.height)-b.height)<1e-7);
+    const base=60*evalj('layout.scale');
+    assert(occupied ? b.height>=base-1e-7 : Math.abs(b.height-base/2)<1e-7);
    }
    for(const e of sheet.querySelectorAll('.event')){
     context.id=e.dataset.id;
     const start=evalj('min(data.find(r=>r.id===id).start)'),end=evalj('min(data.find(r=>r.id===id).end)');
     assert(Math.abs(parseFloat(e.style.top)-axis.position(start)-1)<1e-7);
-    assert(Math.abs(parseFloat(e.style.height)-((end-start)*evalj('layout.scale')-2))<1e-7);
+    assert(Math.abs(parseFloat(e.style.height)-(axis.position(end)-axis.position(start)-2))<1e-7);
    }
   }
  }

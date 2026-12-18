@@ -35,29 +35,47 @@ function arrange(items) {
   }
   return { lanes: ends.length, placed };
 }
-// Piecewise time axis: only completely empty, whole-hour bands may be half height.
-// Use the same forward/inverse mapping for cards, rail ticks and scroll anchors.
+// A shared minute grid keeps overlapping cards, half-hour rules and scroll anchors aligned.
 function makeTimeAxis(start, end, scale, scheduled, compress) {
+  const intervals = scheduled.map(r => [min(r.start), min(r.end)]);
   const bands = [];
-  let y = 0;
+  const rates = [];
   for (let h = start; h < end; h += 60) {
-    const compressed = compress && !scheduled.some((r) => min(r.start) < h + 60 && min(r.end) > h);
-    const rate = scale * (compressed ? 0.5 : 1),
-      height = 60 * rate;
-    bands.push({ start: h, end: h + 60, y, height, rate, compressed });
-    y += height;
+    const compressed = compress && !intervals.some(([a, b]) => a < h + 60 && b > h);
+    bands.push({ start: h, end: h + 60, compressed });
+    rates.push(...Array(60).fill(compressed ? scale / 2 : scale));
   }
-  const variable = bands.some((b) => b.compressed);
-  const position = (minute) => {
-    if (!variable) return (minute - start) * scale;
-    const b = bands.find((b) => minute < b.end) || bands.at(-1);
-    return b.y + (minute - b.start) * b.rate;
+
+  // Allocate 48px for time + two title lines and 2px between cards.
+  // Shorter intervals go first so longer ones reuse any space already added.
+  const minimum = 50;
+  const short = intervals.filter(([a, b]) => (b - a) * scale < minimum && b > start && a < end);
+  short.sort(([a, b], [c, d]) => (b - a) - (d - c) || a - c);
+  for (const [a, b] of short) {
+    const from = Math.max(a, start) - start, to = Math.min(b, end) - start;
+    let height = (b - a - (to - from)) * scale;
+    for (let i = from; i < to; i++) height += rates[i];
+    if (height >= minimum) continue;
+    const extra = (minimum - height) / (b - a);
+    for (let i = from; i < to; i++) rates[i] += extra;
+  }
+
+  const offsets = [0];
+  for (const rate of rates) offsets.push(offsets.at(-1) + rate);
+  const position = minute => {
+    const i = Math.max(0, Math.min(rates.length - 1, Math.floor(minute - start)));
+    return offsets[i] + (minute - start - i) * rates[i];
   };
-  const minuteAt = (offset) => {
-    if (!variable) return start + offset / scale;
-    const b = bands.find((b) => offset < b.y + b.height) || bands.at(-1);
-    return b.start + (offset - b.y) / b.rate;
+  const minuteAt = offset => {
+    let i = offsets.findIndex(y => y > offset);
+    i = i < 0 ? rates.length - 1 : Math.max(0, i - 1);
+    return start + i + (offset - offsets[i]) / rates[i];
   };
-  return { bands, variable, height: variable ? y : (end - start) * scale, position, minuteAt };
+  for (const band of bands) {
+    band.y = position(band.start);
+    band.height = position(band.end) - band.y;
+  }
+  const variable = short.length > 0 || bands.some(b => b.compressed);
+  return { bands, variable, height: offsets.at(-1), position, minuteAt };
 }
 export { min, clock, kind, order, scheduleBounds, arrange, makeTimeAxis };
