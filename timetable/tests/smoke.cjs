@@ -22,7 +22,7 @@ function loadModule(filename) {
     if (filename === path.join(root, 'script/app.js')) {
       source += `
         import {keys} from './data.js';
-        import {labelSegments} from './minimap.js';
+        import {labelSegments, mapTypography} from './minimap.js';
         import {names,hours,selectedOrg,selectedHour,baseRows} from './state.js';
         import {geometry} from './timeline.js';
         import {kind,min,makeTimeAxis} from './schedule.js';
@@ -179,6 +179,20 @@ assert.equal(nodes.viewport.scrollLeft,shifted);
 assert(!nodes.mapwrap.hidden);
 for(const px of [0,10,50,200,379,380]){context.px=px;const x=evalj('minimap.mapToTable(px)');context.xx=x;assert(Math.abs(evalj('minimap.tableToMap(xx)')-px)<1e-6);}
 assert(evalj('labelSegments(layout.columns,380).every(c=>c.pw>=11.5-1e-6)'));
+// A single narrow column changes the orientation for the whole minimap.
+const typography = evalj('mapTypography');
+const measure = {measureText: s => ({width: s.length * 7})};
+const narrow = [{pw:50},{pw:12}];
+const wide = typography(measure, [{pw:50},{pw:25}], ['Law','Eng'], 38, 12, 'en');
+assert.equal(wide.direction, 'horizontal');
+assert.equal(wide.size, 12);
+const rotated = typography(measure, narrow, ['Law','Eng'], 38, 12, 'en');
+assert.equal(rotated.direction, 'rotate');
+assert.equal(rotated.size, 11);
+const stacked = typography(measure, narrow, ['法','教育'], 38, 11, 'ja');
+assert.equal(stacked.direction, 'stack');
+assert.equal(stacked.size, 10);
+assert(typography(measure, [{pw:9}], ['Eng'], 38, 11, 'en').size < 9);
 assert.equal(evalj('new Set(organizations.values()).size'),30);
 assert(evalj('data.every(r=>organizationFor(r.organization))'));
 assert(evalj("org({organization:' Faculty  of Law '})===org({organization:'法学部'})"));

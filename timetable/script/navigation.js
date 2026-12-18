@@ -1,5 +1,5 @@
 import { $, el, btn } from './dom.js';
-import { t } from './i18n.js';
+import { lang, t } from './i18n.js';
 import { orgLabel } from './organization.js';
 import { clock } from './schedule.js';
 import { openOrgDialog } from './dialog.js';
@@ -48,6 +48,7 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
     if (mode === 'all') return;
     const back = btn('↖ ' + t('whole'), () => switchMode('all'), 'navall', t('returnAll'));
     nav.append(back);
+    const compactOrg = mode === 'org' && lang === 'en' && !matchMedia('(min-width:601px)').matches;
     const values = mode === 'org' ? names : hours,
       selected = mode === 'org' ? selectedOrg : selectedHour,
       idx = values.indexOf(selected),
@@ -58,13 +59,16 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
     const next = arrow(1, () => go(values[current + 1], 'step'), idx < 0 || idx >= values.length - 1);
     nav.append(prev);
     const chips = el('div', 'chips ' + (mode === 'hour' ? 'hourchips' : ''));
+    if (compactOrg) chips.classList.add('compact-org');
     if (mode === 'hour') chips.style.setProperty('--hour-count', String(values.length));
     for (const v of values) {
-      const b = btn(mode === 'org' ? orgLabel(v) : '', () => go(v));
+      const b = btn('', () => go(v));
       if (mode === 'hour') {
         b.append(el('span', 'hour-label', clock(v) + ' –'));
         b.setAttribute('aria-label', clock(v) + ' – ' + clock(v + 60) + ' · ' + t('viewHour'));
-      }
+      } else if (compactOrg) {
+        b.append(el('span', 'org-name', orgLabel(v)));
+      } else b.textContent = orgLabel(v);
       b.setAttribute('aria-pressed', String(selected === v));
       if (selected === v) b.dataset.current = '1';
       chips.append(b);
@@ -95,7 +99,8 @@ export function createNavigation({ content, viewport, getLayout }, render, refre
           chips.scrollTo({ left: chips.scrollLeft, behavior: 'instant' });
       };
     } else {
-      nav.append(btn(t('orgList') + ' ▾', () => openOrgDialog(navigateToOrg), 'navall'));
+      const label = compactOrg ? t('orgListShort') : t('orgList');
+      nav.append(btn(label + ' ▾', () => openOrgDialog(navigateToOrg), 'navall', compactOrg ? label + ' · ' + t('orgList') : t('orgList')));
       requestAnimationFrame(() => center(chips.children[current]));
     }
   }
