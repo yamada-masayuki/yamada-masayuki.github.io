@@ -51,6 +51,8 @@ function updateUI() {
   $('ja').setAttribute('aria-pressed', lang === 'ja');
   $('en').setAttribute('aria-pressed', lang === 'en');
   $('prefix').setAttribute('aria-label', t('prefix'));
+  $('moreLabel').setAttribute('aria-label', t('moreOptions'));
+  $('searchToggle').setAttribute('aria-label', t('searchToggle'));
   $('query').placeholder = t('placeholder');
   $('query').setAttribute('aria-label', t('search'));
   $('clearSearch').setAttribute('aria-label', t('clearSearch'));
@@ -65,6 +67,7 @@ function updateUI() {
 function updateSearchState() {
   const raw = $('query').value,
     active = !!raw.normalize('NFKC').trim();
+  if (active) $('searchToggle').setAttribute('aria-expanded', 'true');
   $('searchline').classList.toggle('filter-active', active);
   $('clearSearch').hidden = raw.length === 0;
   $('filterSummary').classList.toggle('filter-active', active);
@@ -77,8 +80,10 @@ function render({ preserve = false, at = null, x = null, animate = false, hints 
     oldY = viewport.scrollTop;
   const { rows, timed, selectedRows } = filterPrograms($('query').value, $('prefix').value);
   const hourCount = selectedRows.length;
-  $('count').textContent =
-    (mode === 'hour' ? hourCount : rows.length) + ' / ' + data.length + t('count');
+  $('count').replaceChildren(
+    el('strong', '', mode === 'hour' ? hourCount : rows.length),
+    document.createTextNode(' / ' + data.length + t('count')),
+  );
   updateSearchState();
   if (mode !== 'hour') hourSections.clear();
   renderNav(hourAction);
@@ -147,6 +152,17 @@ async function initialize() {
   $('ja').onclick = () => setLanguage('ja');
   $('en').onclick = () => setLanguage('en');
   $('prefix').onchange = () => render();
+  const toggle = $('searchToggle');
+  function setSearchOpen(open) {
+    // Expanding the toolbar moves the header underneath the fixed scroll hints.
+    updateHints(false);
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.onclick = () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true' || !!$('query').value.trim();
+    setSearchOpen(open);
+    if (open) $('query').focus({ preventScroll: true });
+  };
   $('query').oninput = () => render({ hints: false });
   $('query').addEventListener('search', () => render({ hints: false }));
   $('clearSearch').onclick = () => {
@@ -160,10 +176,30 @@ async function initialize() {
     if (e.key === 'Escape' && $('query').value) {
       e.preventDefault();
       $('clearSearch').click();
+    } else if (e.key === 'Escape' && toggle.offsetWidth) {
+      setSearchOpen(false);
+      toggle.focus();
     }
   });
 
-  $('import').onclick = () => $('file').click();
+  const tools = $('moreTools');
+  window.addEventListener('click', (event) => {
+    if (!tools.contains(event.target)) tools.open = false;
+  });
+  tools.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !tools.contains(event.relatedTarget)) tools.open = false;
+  });
+  tools.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      tools.open = false;
+      $('moreLabel').focus();
+    }
+  });
+  $('import').onclick = () => {
+    tools.open = false;
+    $('moreLabel').focus();
+    $('file').click();
+  };
   $('file').onchange = async () => {
     try {
       if (!$('file').files.length) return;
