@@ -39,7 +39,7 @@ function loadModule(filename) {
 class Node {
  constructor(tag='div',id=''){this.clientLeft=0;this.clientTop=0;this.tagName=tag;this.id=id;this.children=[];this.dataset={};this.attributes={};this.className='';this.hidden=false;this.scrollLeft=0;this.scrollTop=0;this.clientWidth=id==='minimap'?380:id==='viewport'?390:100;this.clientHeight=id==='minimap'?30:700;this.style={setProperty(k,v){this[k]=v}};this.val='';this.classList={add:x=>this.className+=' '+x,remove:x=>this.className=this.className.split(' ').filter(c=>c!==x).join(' '),toggle:(x,b)=>b?this.classList.add(x):this.classList.remove(x)};}
  get value(){return this.val} set value(v){this.val=String(v)}
- get textContent(){return this.txt??''} set textContent(v){this.txt=String(v);this.children=[]}
+ get textContent(){return this.txt??this.children.map(x=>x.textContent??x).join('')} set textContent(v){this.txt=String(v);this.children=[]}
  append(...children){for(const n of children){this.children.push(n);if(typeof n==='object'){n.parent=this;if(n.className==='hourcontent')n.clientWidth=nodes.viewport.clientWidth;}}}
  replaceChildren(...nodes){this.children=[];this.append(...nodes)}
  setAttribute(k,v){this.attributes[k]=String(v)} getAttribute(k){return this.attributes[k]}
@@ -517,6 +517,20 @@ assert(css.includes('bottom:-10px;height:var(--map-handle-height);'));
 assert(!css.includes('#minimap::after{'));
 assert(css.includes('#mapThumb.narrow-handle .handle-arrow{display:none}'));
 console.log('Protruding grip with no visible track, centered label canvas, and arrow styling verified.');
+
+// Search can be collapsed only when no keyword filter is active.
+nodes.query.value='';
+nodes.searchToggle.setAttribute('aria-expanded','false');
+nodes.searchToggle.onclick();
+assert.equal(nodes.searchToggle.getAttribute('aria-expanded'),'true');
+nodes.searchToggle.onclick();
+assert.equal(nodes.searchToggle.getAttribute('aria-expanded'),'false');
+nodes.query.value='zoom';
+nodes.query.oninput();
+nodes.searchToggle.onclick();
+assert.equal(nodes.searchToggle.getAttribute('aria-expanded'),'true');
+assert.equal(nodes.count.children[0].tagName,'strong');
+assert.equal(nodes.moreLabel.getAttribute('aria-label'),evalj("t('moreOptions')"));
 
 // Adjacent filter status and both clear actions.
 nodes.prefix.value='001';nodes.query.value='zoom';evalj("setLanguage('ja');switchMode('all');render()");
