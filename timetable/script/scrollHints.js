@@ -56,7 +56,11 @@ export function createScrollHints({ content, viewport }) {
         down.style.top = bottom - 14 + 'px';
         down.hidden = false;
       }
-      if (!right.hidden || !down.hidden) timer = setTimeout(hide, 2250);
+      if (!right.hidden || !down.hidden) {
+        // Allow the delayed chevron to finish all three 900ms pulses.
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        timer = setTimeout(hide, reduced ? 2250 : 3150);
+      }
     });
   };
 }
