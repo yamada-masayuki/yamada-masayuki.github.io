@@ -5,6 +5,15 @@ import { title, prefix, uniq, mode, data, baseRows, selectedOrg } from './state.
 import { clock, min, kind, scheduleBounds, arrange, makeTimeAxis } from './schedule.js';
 import { showDetail } from './dialog.js';
 import { appendUntimed } from './cards.js';
+// Keep the full track for grid lines and headers. Only inset the timed events.
+function eventInset(width, lanes, minLane) {
+  if (width <= 550 || (lanes !== 1 && lanes !== 2)) return 0;
+  // Reach 80% of the target margin at 950px and the full margin at 1020px.
+  const progress = width <= 950 ? (width - 550) / 500 : Math.min(1, 0.8 + (width - 950) / 350);
+  const target = width * (lanes === 1 ? 0.25 : 0.1) * progress;
+  return Math.min(target, Math.max(0, (width - minLane * lanes) / 2));
+}
+
 export function geometry(
   timed,
   content,
@@ -12,6 +21,7 @@ export function geometry(
   filtered = baseRows,
   organization = selectedOrg,
   maxWidth = Infinity,
+  focusLanes = 0,
 ) {
   const css = getComputedStyle(document.documentElement),
     factor = 1,
@@ -45,6 +55,8 @@ export function geometry(
     c.width = laneWidth * c.lanes;
     x += c.width;
   }
+  // Search may reduce the number of occupied lanes. Center the visible lanes together.
+  const inset = mode === 'org' ? eventInset(x, focusLanes, baseWidth) : 0;
   // Search must not turn a genuinely occupied hour into a compressed gap.
   const axes = new Map(
     groups.map((g) => {
@@ -57,7 +69,8 @@ export function geometry(
     start,
     end,
     scale,
-    laneWidth,
+    laneWidth: inset ? (x - 2 * inset) / total : laneWidth,
+    inset,
     width: x,
     columns,
     groups,
@@ -158,7 +171,7 @@ function renderTimeline(rs, g, geo, switchMode) {
       item.style.top = axis.position(min(r.start)) + 1 + 'px';
       const height = axis.position(min(r.end)) - axis.position(min(r.start)) - 2;
       item.style.height = Math.max(1, height) + 'px';
-      item.style.left = lane * geo.laneWidth + 2 + 'px';
+      item.style.left = geo.inset + lane * geo.laneWidth + 2 + 'px';
       item.style.width = geo.laneWidth - 4 + 'px';
       if (duration <= 20) item.classList.add('short');
       else if (height < 68) item.classList.add('tight');
@@ -173,9 +186,9 @@ function renderTimeline(rs, g, geo, switchMode) {
   return sheet;
 }
 
-export function renderSchedule(content, viewport, rows, timed, switchMode, maxWidth) {
+export function renderSchedule(content, viewport, rows, timed, switchMode, maxWidth, focusLanes) {
   const layout = timed.length
-    ? geometry(timed, content, viewport, baseRows, selectedOrg, maxWidth)
+    ? geometry(timed, content, viewport, baseRows, selectedOrg, maxWidth, focusLanes)
     : null;
   for (const g of uniq(rows.map(prefix)).sort()) {
     const subset = rows.filter((r) => prefix(r) === g),
