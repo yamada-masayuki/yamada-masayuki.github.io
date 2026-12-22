@@ -77,7 +77,7 @@ function updateSearchState() {
 }
 const hourSections = new Map();
 const focusWidths = {
-  org: { 1: 720, 2: 900, 3: 1080 },
+  org: { 1: 1080, 2: 1080, 3: 1080 },
   hour: { 1: 720, 2: 900, 3: 1080, 4: 1280 },
 };
 function render({ preserve = false, at = null, x = null, animate = false, hints = true, hourAction } = {}) {
