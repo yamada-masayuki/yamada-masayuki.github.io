@@ -5,6 +5,11 @@ import { clock } from './schedule.js';
 import { openOrgDialog } from './dialog.js';
 import { mode, names, hours, selectedOrg, selectedHour, selectView } from './state.js';
 
+// Ignore small horizontal overflow in organization view when zooming.
+export function hasHorizontalOverflow(viewport, offset = 0) {
+  return viewport.scrollWidth - viewport.clientWidth - offset > (mode === 'org' ? 8 : 1);
+}
+
 export function activeSheet(content, viewport) {
   const sheets = [...content.querySelectorAll('.sheet')],
     top = viewport.getBoundingClientRect().top;

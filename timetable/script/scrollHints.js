@@ -1,5 +1,5 @@
 import { $ } from './dom.js';
-import { activeSheet } from './navigation.js';
+import { activeSheet, hasHorizontalOverflow } from './navigation.js';
 
 export function createScrollHints({ content, viewport }) {
   const right = $('hintRight'), down = $('hintDown');
@@ -31,7 +31,7 @@ export function createScrollHints({ content, viewport }) {
       const edgeY = box.top + viewport.clientTop + viewport.clientHeight;
       const headers = sheet.querySelector('.headers'), ticks = sheet.querySelector('.rail');
       const header = headers.getBoundingClientRect(), rail = ticks.getBoundingClientRect();
-      if (viewport.scrollWidth - x > viewport.clientWidth + 1 && header.bottom > box.top && header.top < edgeY) {
+      if (hasHorizontalOverflow(viewport, x) && header.bottom > box.top && header.top < edgeY) {
         // Soften only the part of a label or navigation icon directly behind the hint.
         const overlap = [...headers.querySelectorAll('.name, .expandicon, .org-heading')].some(node => {
           const rect = node.getBoundingClientRect();

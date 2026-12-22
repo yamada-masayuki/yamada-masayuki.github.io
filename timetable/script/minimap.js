@@ -2,7 +2,7 @@ import { $, groupName } from './dom.js';
 import { t, lang } from './i18n.js';
 import { orgLabel, shortOrg } from './organization.js';
 import { mode } from './state.js';
-import { activeSheet } from './navigation.js';
+import { activeSheet, hasHorizontalOverflow } from './navigation.js';
 
 // Organization navigation bar: readable 1–3 character aliases replace miniature events.
 // Keep columns proportional except where a minimum label width is required.
@@ -75,7 +75,7 @@ export function createMinimap({ viewport, content, getLayout }) {
     $('mapwrap').hidden = !(
       layout &&
       layout.width > 0 &&
-      (mode === 'all' || viewport.scrollWidth - viewport.clientWidth > 1)
+      (mode === 'all' || hasHorizontalOverflow(viewport))
     );
   }
   function tableToMap(value) {

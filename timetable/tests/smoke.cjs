@@ -345,13 +345,13 @@ assert(nodes.minimap.getAttribute('aria-label').includes('ドラッグ'));
 evalj("switchMode('org')");
 assert.equal(nodes.navigation.hidden,false);
 assert(nodes.navigation.children.some(x=>x.textContent.includes('組織一覧')));
-// Reserve classic scrollbar space even at mobile widths. Ignore 1px rounding in org mode.
+// Reserve classic scrollbar space even at mobile widths. Ignore up to 8px of overflow in org mode.
 assert(css.includes('scrollbar-gutter:stable'));
 assert(!css.includes('scrollbar-gutter:auto'));
-for(const overflow of [0,1,2,200]){
+for(const overflow of [0,1,2,8,9,200]){
   Object.defineProperty(nodes.viewport,'scrollWidth',{configurable:true,value:nodes.viewport.clientWidth+overflow});
   evalj('minimap.resetMap()');
-  assert.equal(nodes.mapwrap.hidden,overflow<=1);
+  assert.equal(nodes.mapwrap.hidden,overflow<=8);
 }
 delete nodes.viewport.scrollWidth;
 evalj("switchMode('hour',{hour:660})");
