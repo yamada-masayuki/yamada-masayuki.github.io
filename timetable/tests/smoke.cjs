@@ -249,16 +249,16 @@ console.log('Smoke tests passed (simulated DOM, not actual browser)');
 // Verify event positions independently from the preserved geometry.
 nodes.prefix.value='001';nodes.query.value='';evalj("switchMode('all')");
 const single=evalj("layout.columns.find(c=>c.lanes===1).name");
-const multiple=evalj("layout.columns.find(c=>c.lanes>1).name");
+const multiple=evalj("layout.columns.find(c=>c.lanes===2).name");
 context.single=single;context.multiple=multiple;
-for(const w of [390,600,601,768,1440,2560]){
+for(const [w,ratio] of [[390,0],[592,0],[600,0],[601,0.0045],[692,0.05],[792,0.1],[892,0.15],[992,0.2],[1062,0.25],[1440,0.25],[2560,0.25]]){
  nodes.viewport.clientWidth=w;evalj("render();switchMode('org',{org:single})");
  const usable=Math.min(1080,w)-42, track=nodes.content.querySelector('.track');
  const trackWidth=parseFloat(track.style.width), event=track.querySelector('.event');
  const eventWidth=parseFloat(event.style.width), left=parseFloat(event.style.left);
  assert.equal(trackWidth,usable);
- assert.equal(trackWidth-eventWidth-left,left);
- assert.equal(eventWidth,usable-4);
+ assert(Math.abs(trackWidth-eventWidth-2*left)<1e-6);
+ assert(Math.abs(left-2-usable*ratio)<1e-6);
  assert.equal(parseFloat(nodes.content.querySelector('.head').style.width),trackWidth);
  console.log('org: viewport='+w+' track='+trackWidth+' event='+eventWidth+' balanced side margins='+left);
 }
@@ -269,7 +269,8 @@ for(const event of track.querySelectorAll('.event')){
  const width=parseFloat(event.style.width),left=parseFloat(event.style.left);
  assert(width<=parseFloat(track.style.width)/2);
  assert.equal(width,laneWidth-4);
- assert.equal(left%laneWidth,2);
+ assert(Math.abs(laneWidth-1038*0.4)<1e-6);
+ assert([0,1].some(i=>Math.abs(left-2-1038*0.1-i*laneWidth)<1e-6));
 }
 evalj("switchMode('all')");
 for(const e of nodes.content.querySelectorAll('.event'))assert.equal(parseFloat(e.style.width),evalj('layout.laneWidth')-4);

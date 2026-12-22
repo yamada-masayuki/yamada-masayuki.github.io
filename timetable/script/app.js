@@ -107,7 +107,7 @@ function render({ preserve = false, at = null, x = null, animate = false, hints 
   } else if (mode === 'hour') {
     renderHour(content, rows, selectedRows, hourSections, limit ? columns : Infinity);
   } else {
-    layout = renderSchedule(content, viewport, rows, timed, switchMode, limit);
+    layout = renderSchedule(content, viewport, rows, timed, switchMode, limit, columns);
   }
   minimap.resetMap();
   if (at && mode !== 'hour') restoreAnchor(at);
