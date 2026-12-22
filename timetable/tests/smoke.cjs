@@ -253,7 +253,7 @@ const multiple=evalj("layout.columns.find(c=>c.lanes>1).name");
 context.single=single;context.multiple=multiple;
 for(const w of [390,600,601,768,1440,2560]){
  nodes.viewport.clientWidth=w;evalj("render();switchMode('org',{org:single})");
- const usable=Math.min(720,w)-42, track=nodes.content.querySelector('.track');
+ const usable=Math.min(1080,w)-42, track=nodes.content.querySelector('.track');
  const trackWidth=parseFloat(track.style.width), event=track.querySelector('.event');
  const eventWidth=parseFloat(event.style.width), left=parseFloat(event.style.left);
  assert.equal(trackWidth,usable);
@@ -277,6 +277,7 @@ evalj("switchMode('hour',{hour:660})");
 assert(nodes.content.className.includes('hourview'));
 assert(!nodes.content.className.includes('orgview'));
 assert(css.includes('margin-inline:auto;'));
+for(const lanes of [1,2,3]) assert.equal(evalj("focusWidths.org["+lanes+"]"),1080);
 assert.equal(evalj('focusWidths.org[4]'),undefined);
 assert.equal(evalj('focusWidths.hour[4]'),1280);
 for(const [w,n] of [[601,2],[825,2],[826,3],[1099,3],[1102,4],[1200,4],[1378,5],[1920,6],[2560,9],[3840,13]]){
