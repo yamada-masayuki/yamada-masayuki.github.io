@@ -25,6 +25,7 @@ function loadModule(filename) {
         import {labelSegments, mapTypography} from './minimap.js';
         import {names,hours,selectedOrg,selectedHour,baseRows} from './state.js';
         import {geometry} from './timeline.js';
+        import {hourColumnCount} from './cards.js';
         import {kind,min,makeTimeAxis} from './schedule.js';
         import {org,orgOrder,isFaculty,shortOrgFor,buildOrgShortIndex,setOrgShortIndex} from './organization.js';
         import {ui, platforms, exceptions, cls, locLabel, roleLabel, splitLanguage} from './i18n.js';
@@ -252,12 +253,12 @@ const multiple=evalj("layout.columns.find(c=>c.lanes>1).name");
 context.single=single;context.multiple=multiple;
 for(const w of [390,600,601,768,1440,2560]){
  nodes.viewport.clientWidth=w;evalj("render();switchMode('org',{org:single})");
- const usable=w-42, track=nodes.content.querySelector('.track');
+ const usable=Math.min(720,w)-42, track=nodes.content.querySelector('.track');
  const trackWidth=parseFloat(track.style.width), event=track.querySelector('.event');
  const eventWidth=parseFloat(event.style.width), left=parseFloat(event.style.left);
  assert.equal(trackWidth,usable);
  assert.equal(trackWidth-eventWidth-left,left);
- assert.equal(eventWidth,w>=601?usable/2:usable-4);
+ assert.equal(eventWidth,usable-4);
  assert.equal(parseFloat(nodes.content.querySelector('.head').style.width),trackWidth);
  console.log('org: viewport='+w+' track='+trackWidth+' event='+eventWidth+' balanced side margins='+left);
 }
@@ -275,23 +276,25 @@ for(const e of nodes.content.querySelectorAll('.event'))assert.equal(parseFloat(
 evalj("switchMode('hour',{hour:660})");
 assert(nodes.content.className.includes('hourview'));
 assert(!nodes.content.className.includes('orgview'));
-assert(css.includes('grid-column:1/-1;\n  width:50%;\n  justify-self:center;'));
-console.log('Preserved geometry, centered single-lane events, concurrent lane layout, and hour-grid CSS checked.');
-
-// Verify equal width math across hour selections, groups, and search results.
+assert(css.includes('margin-inline:auto;'));
+assert.equal(evalj('focusWidths.org[4]'),undefined);
+assert.equal(evalj('focusWidths.hour[4]'),1280);
 for(const [w,n] of [[601,2],[825,2],[826,3],[1099,3],[1102,4],[1200,4],[1378,5],[1920,6],[2560,9]]){
+ assert.equal(evalj('hourColumnCount('+w+')'),n);
+ assert.equal(evalj('hourColumnCount('+w+',1)'),1);
  nodes.viewport.clientWidth=w;nodes.prefix.value='001';nodes.query.value='';
  evalj("switchMode('hour',{hour:660});render()");
  const col=()=>+nodes.content.querySelector('.hourcontent').style['--hour-columns'];
+ assert.equal(col(),2);
+ assert.equal(nodes.content.style['--focus-width'],'900px');
+ evalj("switchMode('hour',{hour:600})");
+ assert.equal(col(),Math.min(n,3));
+ assert.equal(nodes.content.style['--focus-width'],'1080px');
+ nodes.query.value='医学部';evalj('render()');
+ assert.equal(nodes.content.style['--focus-width'],'1080px');
+ nodes.prefix.value='002';nodes.query.value='';evalj("switchMode('hour',{hour:600});render()");
  assert.equal(col(),n);
- const cardWidth=(w-4-(n-1)*6)/n;
- assert(cardWidth<=(w-4)/2);
- for(const hr of evalj('hours')){
-  evalj('switchMode("hour",{hour:'+hr+'})');assert.equal(col(),n);
- }
- nodes.prefix.value='';evalj('render()');assert.equal(col(),n);
- nodes.query.value='Zoom';evalj('render()');assert.equal(col(),n);
- console.log('hour container '+w+'px: '+n+' columns, '+cardWidth.toFixed(2)+'px per card');
+ assert.equal(nodes.content.style['--focus-width'],'none');
 }
 nodes.viewport.clientWidth=390;nodes.query.value='';evalj('render()');
 assert.equal(nodes.content.querySelector('.hourcontent').style['--hour-columns'],undefined);

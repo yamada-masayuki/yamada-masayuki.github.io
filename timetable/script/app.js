@@ -14,6 +14,7 @@ import {
   prefix,
   uniq,
   filterPrograms,
+  focusColumns,
   setNotice,
   replacePrograms,
 } from './state.js';
@@ -75,6 +76,10 @@ function updateSearchState() {
   $('filterSummaryLabel').textContent = active ? t('filterOn') : '';
 }
 const hourSections = new Map();
+const focusWidths = {
+  org: { 1: 720, 2: 900, 3: 1080 },
+  hour: { 1: 720, 2: 900, 3: 1080, 4: 1280 },
+};
 function render({ preserve = false, at = null, x = null, animate = false, hints = true, hourAction } = {}) {
   const oldX = viewport.scrollLeft,
     oldY = viewport.scrollTop;
@@ -90,15 +95,19 @@ function render({ preserve = false, at = null, x = null, animate = false, hints 
   content.replaceChildren();
   content.classList.toggle('hourview', mode === 'hour');
   content.classList.toggle('orgview', mode === 'org');
+  const columns = matchMedia('(min-width:601px)').matches ? focusColumns($('prefix').value) : 0;
+  const limit = focusWidths[mode]?.[columns];
+  content.classList.toggle('centered', !!limit);
+  content.style.setProperty('--focus-width', limit ? limit + 'px' : 'none');
   layout = null;
   if (!rows.length) {
     if ($('prefix').value)
       content.append(el('h2', 'section-title group-title', groupName($('prefix').value)));
     content.append(el('div', 'empty', t('empty')));
   } else if (mode === 'hour') {
-    renderHour(content, rows, selectedRows, hourSections);
+    renderHour(content, rows, selectedRows, hourSections, limit ? columns : Infinity);
   } else {
-    layout = renderSchedule(content, viewport, rows, timed, switchMode);
+    layout = renderSchedule(content, viewport, rows, timed, switchMode, limit);
   }
   minimap.resetMap();
   if (at && mode !== 'hour') restoreAnchor(at);

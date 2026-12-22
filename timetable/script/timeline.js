@@ -11,6 +11,7 @@ export function geometry(
   viewport,
   filtered = baseRows,
   organization = selectedOrg,
+  maxWidth = Infinity,
 ) {
   const css = getComputedStyle(document.documentElement),
     factor = 1,
@@ -20,11 +21,8 @@ export function geometry(
     style = getComputedStyle(content),
     usable = Math.max(
       70,
-      viewport.clientWidth -
-        parseFloat(style.paddingLeft) -
-        parseFloat(style.paddingRight) -
-        rail -
-        2,
+      Math.min(maxWidth, viewport.clientWidth - parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight)) - rail - 2,
     );
   const [start, end] = scheduleBounds(filtered),
     groups = uniq(timed.map(prefix)).sort(),
@@ -39,7 +37,8 @@ export function geometry(
   const total = columns.reduce((s, c) => s + c.lanes, 0);
   // Focus view fits several concurrent lanes on screen; dense groups may still scroll.
   const minWidth = mode === 'org' ? Math.min(baseWidth, 96) : baseWidth;
-  const laneWidth = Math.max(minWidth, Math.floor(usable / Math.max(1, total)));
+  const perLane = usable / Math.max(1, total);
+  const laneWidth = Math.max(minWidth, Number.isFinite(maxWidth) ? perLane : Math.floor(perLane));
   let x = 0;
   for (const c of columns) {
     c.x = x;
@@ -159,12 +158,8 @@ function renderTimeline(rs, g, geo, switchMode) {
       item.style.top = axis.position(min(r.start)) + 1 + 'px';
       const height = axis.position(min(r.end)) - axis.position(min(r.start)) - 2;
       item.style.height = Math.max(1, height) + 'px';
-      // Preserve the full timeline geometry; shrink only the event inside its lane.
-      const maxEventWidth =
-        mode === 'org' && matchMedia('(min-width:601px)').matches ? c.width / 2 : Infinity;
-      const eventWidth = Math.min(geo.laneWidth - 4, maxEventWidth);
-      item.style.left = lane * geo.laneWidth + (geo.laneWidth - eventWidth) / 2 + 'px';
-      item.style.width = eventWidth + 'px';
+      item.style.left = lane * geo.laneWidth + 2 + 'px';
+      item.style.width = geo.laneWidth - 4 + 'px';
       if (duration <= 20) item.classList.add('short');
       else if (height < 68) item.classList.add('tight');
       item.append(el('time', '', r.start + '–' + r.end), el('b', 'event-title', title(r)));
@@ -178,8 +173,10 @@ function renderTimeline(rs, g, geo, switchMode) {
   return sheet;
 }
 
-export function renderSchedule(content, viewport, rows, timed, switchMode) {
-  const layout = timed.length ? geometry(timed, content, viewport) : null;
+export function renderSchedule(content, viewport, rows, timed, switchMode, maxWidth) {
+  const layout = timed.length
+    ? geometry(timed, content, viewport, baseRows, selectedOrg, maxWidth)
+    : null;
   for (const g of uniq(rows.map(prefix)).sort()) {
     const subset = rows.filter((r) => prefix(r) === g),
       ts = subset.filter((r) => kind(r) === 'timed');

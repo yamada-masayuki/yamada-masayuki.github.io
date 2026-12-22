@@ -6,7 +6,7 @@ import {
   buildOrgShortIndex,
   setOrgShortIndex,
 } from './organization.js';
-import { kind, min, order, scheduleBounds } from './schedule.js';
+import { arrange, kind, min, order, scheduleBounds } from './schedule.js';
 export let data = [],
   mode = 'all',
   noticeType = '',
@@ -69,6 +69,29 @@ function getRows(query, p) {
     .sort(order);
 }
 
+function overlapsHour(r) {
+  return selectedHour != null && min(r.start) < selectedHour + 60 && min(r.end) > selectedHour;
+}
+
+// Size the whole view from the original groups, independent of search and disclosure state.
+export function focusColumns(group) {
+  if (mode === 'all') return 0;
+  const buckets = new Map();
+  for (const r of data) {
+    const g = prefix(r);
+    if ((group && g !== group) || kind(r) !== 'timed') continue;
+    if (mode === 'org' ? org(r) !== selectedOrg : !overlapsHour(r)) continue;
+    const key = mode === 'org' ? g : JSON.stringify([g, org(r), min(r.start) < selectedHour]);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(r);
+  }
+  let columns = 1;
+  for (const rows of buckets.values()) {
+    columns = Math.max(columns, mode === 'org' ? arrange(rows).lanes : rows.length);
+  }
+  return columns;
+}
+
 export function filterPrograms(query, group) {
   baseRows = getRows(query, group);
   names = uniq(baseRows.map(org)).sort(orgOrder);
@@ -79,13 +102,7 @@ export function filterPrograms(query, group) {
   if (!hours.includes(selectedHour)) selectedHour = hours[0] ?? null;
   const rows = mode === 'org' ? baseRows.filter((r) => org(r) === selectedOrg) : baseRows;
   const timed = rows.filter((r) => kind(r) === 'timed');
-  const selectedRows =
-    mode === 'hour'
-      ? timed.filter(
-          (r) =>
-            selectedHour != null && min(r.start) < selectedHour + 60 && min(r.end) > selectedHour,
-        )
-      : rows;
+  const selectedRows = mode === 'hour' ? timed.filter(overlapsHour) : rows;
 
   return { rows, timed, selectedRows };
 }
