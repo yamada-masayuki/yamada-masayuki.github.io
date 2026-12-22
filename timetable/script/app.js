@@ -76,10 +76,14 @@ function updateSearchState() {
   $('filterSummaryLabel').textContent = active ? t('filterOn') : '';
 }
 const hourSections = new Map();
-const focusWidths = {
-  org: { 1: 1080, 2: 1080, 3: 1080 },
-  hour: { 1: 720, 2: 900, 3: 1080, 4: 1280 },
-};
+const hourWidths = { 1: 720, 2: 900, 3: 1080, 4: 1280 };
+function focusWidth(view, columns) {
+  if (!columns) return;
+  if (view === 'hour') return hourWidths[columns];
+  if (view !== 'org') return;
+  if (columns <= 3) return 1080;
+  if (columns <= 12) return 1920;
+}
 function render({ preserve = false, at = null, x = null, animate = false, hints = true, hourAction } = {}) {
   const oldX = viewport.scrollLeft,
     oldY = viewport.scrollTop;
@@ -96,7 +100,7 @@ function render({ preserve = false, at = null, x = null, animate = false, hints 
   content.classList.toggle('hourview', mode === 'hour');
   content.classList.toggle('orgview', mode === 'org');
   const columns = matchMedia('(min-width:601px)').matches ? focusColumns($('prefix').value) : 0;
-  const limit = focusWidths[mode]?.[columns];
+  const limit = focusWidth(mode, columns);
   content.classList.toggle('centered', !!limit);
   content.style.setProperty('--focus-width', limit ? limit + 'px' : 'none');
   layout = null;

@@ -278,9 +278,11 @@ evalj("switchMode('hour',{hour:660})");
 assert(nodes.content.className.includes('hourview'));
 assert(!nodes.content.className.includes('orgview'));
 assert(css.includes('margin-inline:auto;'));
-for(const lanes of [1,2,3]) assert.equal(evalj("focusWidths.org["+lanes+"]"),1080);
-assert.equal(evalj('focusWidths.org[4]'),undefined);
-assert.equal(evalj('focusWidths.hour[4]'),1280);
+for(const [lanes,limit] of [[0,undefined],[1,1080],[2,1080],[3,1080],[4,1920],[8,1920],[12,1920],[13,undefined]]){
+ assert.equal(evalj("focusWidth('org',"+lanes+")"),limit);
+}
+assert.equal(evalj("focusWidth('hour',4)"),1280);
+assert.equal(evalj("focusWidth('all',4)"),undefined);
 for(const [w,n] of [[601,2],[825,2],[826,3],[1099,3],[1102,4],[1200,4],[1378,5],[1920,6],[2560,9],[3840,13]]){
  assert.equal(evalj('hourColumnCount('+w+')'),n);
  assert.equal(evalj('hourColumnCount('+w+',1)'),1);
