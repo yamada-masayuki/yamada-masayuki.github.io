@@ -15,10 +15,10 @@ function card(r, showOrg = true) {
   if (r.capacity_display) b.append(el('span', 'meta', t('capacity') + ': ' + r.capacity_display));
   return b;
 }
-// Choose columns from the hour container width, not the number of events.
-// 270px target minimum, 6px gap, 2px padding on each side; at least two columns on desktop.
-function hourColumnCount(containerWidth) {
-  return Math.max(2, Math.floor((containerWidth - 4 + 6) / (270 + 6)));
+// Cap the preferred column count at what fits in the rendered container.
+// 270px target minimum, 6px gap, 2px padding on each side; allow a single column for one-card groups.
+export function hourColumnCount(containerWidth, maxColumns = Infinity) {
+  return Math.min(maxColumns, Math.max(2, Math.floor((containerWidth - 4 + 6) / (270 + 6))));
 }
 function renderCards(rs, caption, type, preferences, onlyOngoing = false) {
   const parent = el('section', 'hoursection'),
@@ -80,7 +80,7 @@ export function appendUntimed(rs, k, parent, collapsed) {
   parent.append(d);
 }
 
-export function renderHour(content, rows, selectedRows, preferences) {
+export function renderHour(content, rows, selectedRows, preferences, maxColumns) {
   const body = el('div', 'hourcontent');
   if (selectedHour != null) {
     body.append(el('h2', 'focusTitle', clock(selectedHour) + ' – ' + clock(selectedHour + 60)));
@@ -113,6 +113,6 @@ export function renderHour(content, rows, selectedRows, preferences) {
   // Measure only after attaching the container. Existing resize handling rerenders
   // this view, so the shared column count follows the available width.
   if (matchMedia('(min-width:601px)').matches) {
-    body.style.setProperty('--hour-columns', String(hourColumnCount(body.clientWidth)));
+    body.style.setProperty('--hour-columns', String(hourColumnCount(body.clientWidth, maxColumns)));
   }
 }

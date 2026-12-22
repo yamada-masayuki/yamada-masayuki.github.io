@@ -80,15 +80,15 @@
 .modes .mode-label{min-width:0;white-space:normal;text-align:center;line-height:1.2}
 @media(max-width:800px){.searchline{min-height:36px}.searchline input[type=search]{height:34px;min-height:34px;font-size:16px;padding:3px 0}}
 @media(max-width:600px){.modes button{gap:4px;font-size:12px}.modes .mode-glyph{width:15px;height:15px}.status{min-height:20px}}
-/* Desktop organization view: preserve the v7 card sizing. */
+/* Center the entire reading area, leaving the toolbar and scroll container full width. */
 @media(min-width:601px){
- .content.orgview .hourgrid {
-  grid-template-columns:repeat(auto-fit,minmax(min(calc(50% - 3px),270px),1fr));
+ .content.orgview.centered { width:100%; min-width:0; }
+ .content.centered > .section, .content.centered > .hourcontent {
+  max-width:var(--focus-width);
+  margin-inline:auto;
  }
- .content.orgview .hourgrid > .hourcard:only-child {
-  grid-column:1/-1;
-  width:50%;
-  justify-self:center;
+ .content.orgview .hourgrid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));
  }
  /* Hour view: use the same container-based column count in every section.
     Align every row to the left, including a partially filled final row. */
@@ -101,7 +101,6 @@
  .content.hourview .hourgrid > .hourcard {
   flex:0 0 calc((100% - (var(--hour-columns, 2) - 1) * 6px) / var(--hour-columns, 2));
   min-width:0;
-  max-width:50%;
  }
  /* Untimed sections use the same available width so their cards match, too. */
  .content.hourview .untimed {
@@ -362,6 +361,10 @@
   transform: scaleY(calc(1 / 0.9));
 }
 
+/* Keep three 12px title lines below the time on compact desktop cards. */
+@media (min-width: 601px) {
+  .event.tight { padding-block: 0; gap: 0; }
+}
 .event-title { display: -webkit-box; -webkit-box-orient: vertical; }
 
 .scroll-hint {
@@ -458,7 +461,7 @@
 .headbtn .name {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
+  -webkit-line-clamp: 4;
   overflow: hidden;
 }
 @media (min-width: 601px) {
