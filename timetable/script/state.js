@@ -89,7 +89,7 @@ export function focusColumns(group) {
   for (const rows of buckets.values()) {
     columns = Math.max(columns, mode === 'org' ? arrange(rows).lanes : rows.length);
   }
-  return columns;
+  return mode === 'hour' ? Math.min(columns, 4) : columns;
 }
 
 export function filterPrograms(query, group) {

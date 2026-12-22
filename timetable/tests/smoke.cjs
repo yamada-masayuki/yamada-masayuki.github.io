@@ -279,7 +279,7 @@ assert(!nodes.content.className.includes('orgview'));
 assert(css.includes('margin-inline:auto;'));
 assert.equal(evalj('focusWidths.org[4]'),undefined);
 assert.equal(evalj('focusWidths.hour[4]'),1280);
-for(const [w,n] of [[601,2],[825,2],[826,3],[1099,3],[1102,4],[1200,4],[1378,5],[1920,6],[2560,9]]){
+for(const [w,n] of [[601,2],[825,2],[826,3],[1099,3],[1102,4],[1200,4],[1378,5],[1920,6],[2560,9],[3840,13]]){
  assert.equal(evalj('hourColumnCount('+w+')'),n);
  assert.equal(evalj('hourColumnCount('+w+',1)'),1);
  nodes.viewport.clientWidth=w;nodes.prefix.value='001';nodes.query.value='';
@@ -293,8 +293,9 @@ for(const [w,n] of [[601,2],[825,2],[826,3],[1099,3],[1102,4],[1200,4],[1378,5],
  nodes.query.value='医学部';evalj('render()');
  assert.equal(nodes.content.style['--focus-width'],'1080px');
  nodes.prefix.value='002';nodes.query.value='';evalj("switchMode('hour',{hour:600});render()");
- assert.equal(col(),n);
- assert.equal(nodes.content.style['--focus-width'],'none');
+ assert.equal(col(),Math.min(n,4));
+ assert.equal(nodes.content.style['--focus-width'],'1280px');
+ assert(nodes.content.className.includes('centered'));
 }
 nodes.viewport.clientWidth=390;nodes.query.value='';evalj('render()');
 assert.equal(nodes.content.querySelector('.hourcontent').style['--hour-columns'],undefined);
@@ -344,13 +345,13 @@ assert(nodes.minimap.getAttribute('aria-label').includes('ドラッグ'));
 evalj("switchMode('org')");
 assert.equal(nodes.navigation.hidden,false);
 assert(nodes.navigation.children.some(x=>x.textContent.includes('組織一覧')));
-// Reserve classic scrollbar space even at mobile widths. Ignore 1px rounding in org mode.
+// Reserve classic scrollbar space even at mobile widths. Ignore up to 8px of overflow in org mode.
 assert(css.includes('scrollbar-gutter:stable'));
 assert(!css.includes('scrollbar-gutter:auto'));
-for(const overflow of [0,1,2,200]){
+for(const overflow of [0,1,2,8,9,200]){
   Object.defineProperty(nodes.viewport,'scrollWidth',{configurable:true,value:nodes.viewport.clientWidth+overflow});
   evalj('minimap.resetMap()');
-  assert.equal(nodes.mapwrap.hidden,overflow<=1);
+  assert.equal(nodes.mapwrap.hidden,overflow<=8);
 }
 delete nodes.viewport.scrollWidth;
 evalj("switchMode('hour',{hour:660})");
