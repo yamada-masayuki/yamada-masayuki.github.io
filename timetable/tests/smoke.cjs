@@ -279,7 +279,7 @@ assert(!nodes.content.className.includes('orgview'));
 assert(css.includes('margin-inline:auto;'));
 assert.equal(evalj('focusWidths.org[4]'),undefined);
 assert.equal(evalj('focusWidths.hour[4]'),1280);
-for(const [w,n] of [[601,2],[825,2],[826,3],[1099,3],[1102,4],[1200,4],[1378,5],[1920,6],[2560,9]]){
+for(const [w,n] of [[601,2],[825,2],[826,3],[1099,3],[1102,4],[1200,4],[1378,5],[1920,6],[2560,9],[3840,13]]){
  assert.equal(evalj('hourColumnCount('+w+')'),n);
  assert.equal(evalj('hourColumnCount('+w+',1)'),1);
  nodes.viewport.clientWidth=w;nodes.prefix.value='001';nodes.query.value='';
@@ -293,8 +293,9 @@ for(const [w,n] of [[601,2],[825,2],[826,3],[1099,3],[1102,4],[1200,4],[1378,5],
  nodes.query.value='医学部';evalj('render()');
  assert.equal(nodes.content.style['--focus-width'],'1080px');
  nodes.prefix.value='002';nodes.query.value='';evalj("switchMode('hour',{hour:600});render()");
- assert.equal(col(),n);
- assert.equal(nodes.content.style['--focus-width'],'none');
+ assert.equal(col(),Math.min(n,4));
+ assert.equal(nodes.content.style['--focus-width'],'1280px');
+ assert(nodes.content.className.includes('centered'));
 }
 nodes.viewport.clientWidth=390;nodes.query.value='';evalj('render()');
 assert.equal(nodes.content.querySelector('.hourcontent').style['--hour-columns'],undefined);
