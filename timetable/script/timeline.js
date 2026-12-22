@@ -157,14 +157,16 @@ function renderTimeline(rs, g, geo, switchMode) {
       const duration = min(r.end) - min(r.start);
       item.dataset.id = r.id;
       item.style.top = axis.position(min(r.start)) + 1 + 'px';
-      item.style.height =
-        Math.max(1, axis.position(min(r.end)) - axis.position(min(r.start)) - 2) + 'px'; // Preserve the full timeline geometry; shrink only the event inside its lane.
+      const height = axis.position(min(r.end)) - axis.position(min(r.start)) - 2;
+      item.style.height = Math.max(1, height) + 'px';
+      // Preserve the full timeline geometry; shrink only the event inside its lane.
       const maxEventWidth =
         mode === 'org' && matchMedia('(min-width:601px)').matches ? c.width / 2 : Infinity;
       const eventWidth = Math.min(geo.laneWidth - 4, maxEventWidth);
       item.style.left = lane * geo.laneWidth + (geo.laneWidth - eventWidth) / 2 + 'px';
       item.style.width = eventWidth + 'px';
       if (duration <= 20) item.classList.add('short');
+      else if (height < 68) item.classList.add('tight');
       item.append(el('time', '', r.start + '–' + r.end), el('b', 'event-title', title(r)));
       if (duration >= 35) item.append(platformLabel(r.location, 'evtloc'));
       item.title = r.start + '–' + r.end + ' ' + title(r);
@@ -205,7 +207,7 @@ export function renderSchedule(content, viewport, rows, timed, switchMode) {
   // Read all flex heights before applying clamps, including cards with a platform label.
   const titles = [...content.querySelectorAll('.event-title')];
   const lines = titles.map(node =>
-    Math.max(2, Math.floor((node.clientHeight + 0.5) / parseFloat(getComputedStyle(node).lineHeight))),
+    Math.max(3, Math.floor((node.clientHeight + 0.5) / parseFloat(getComputedStyle(node).lineHeight))),
   );
   titles.forEach((node, i) => { node.style.webkitLineClamp = lines[i]; });
   return layout;

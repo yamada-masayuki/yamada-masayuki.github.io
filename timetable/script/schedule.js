@@ -46,9 +46,9 @@ function makeTimeAxis(start, end, scale, scheduled, compress) {
     rates.push(...Array(60).fill(compressed ? scale / 2 : scale));
   }
 
-  // Allocate 48px for time + two title lines and 2px between cards.
+  // Allocate 63px for time + three title lines and 2px between cards.
   // Shorter intervals go first so longer ones reuse any space already added.
-  const minimum = 50;
+  const minimum = 65;
   const short = intervals.filter(([a, b]) => (b - a) * scale < minimum && b > start && a < end);
   short.sort(([a, b], [c, d]) => (b - a) - (d - c) || a - c);
   for (const [a, b] of short) {

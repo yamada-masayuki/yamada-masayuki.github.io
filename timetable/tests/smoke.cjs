@@ -378,17 +378,17 @@ const denseAxis = evalj(`makeTimeAxis(600,780,2.5,[
   {start:'10:58',end:'11:03'}
 ],true)`);
 const near=(x,y)=>assert(Math.abs(x-y)<1e-7);
-near(denseAxis.position(605),50);
-near(denseAxis.position(615),75);
-near(denseAxis.position(630),125);
-near(denseAxis.position(658),195);
-near(denseAxis.position(663)-denseAxis.position(658),50);
+near(denseAxis.position(605),65);
+near(denseAxis.position(615),90);
+near(denseAxis.position(630),155);
+near(denseAxis.position(658),225);
+near(denseAxis.position(663)-denseAxis.position(658),65);
 near(denseAxis.bands[2].height,75);
 for(let m=600;m<=780;m+=0.5)near(denseAxis.minuteAt(denseAxis.position(m)),m);
 
 // Synthetic time axis: exact boundaries and crossing events.
 evalj("globalThis.testAxis=makeTimeAxis(600,840,2.5,[{start:'10:15',end:'10:45'},{start:'13:00',end:'13:25'}],true)");
-assert.equal(evalj('testAxis.height'),450);
+near(evalj('testAxis.height'),452.5);
 assert.equal(evalj('testAxis.position(780)'),300);
 assert.equal(evalj('testAxis.position(720)'),225);
 assert.equal(evalj('testAxis.minuteAt(225)'),720);
@@ -400,8 +400,8 @@ for(const w of [390,1440]){
  nodes.viewport.clientWidth=w;nodes.prefix.value='001';nodes.query.value='';evalj("switchMode('all');render()");
  assert(evalj('[...layout.axes.values()].every(a=>a.variable && !a.bands.some(b=>b.compressed))'));
  for(const e of nodes.content.querySelectorAll('.event')){
-   assert(parseFloat(e.style.height)>=48-1e-7);
-   assert(e.querySelector('.event-title'));
+   assert(parseFloat(e.style.height)>=63-1e-7);
+   assert(e.querySelector('.event-title').style.webkitLineClamp>=3);
  }
  const list=evalj('names.slice()');
  let compressed=0;
